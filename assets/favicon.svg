@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#2c5fae"/><circle cx="16" cy="17" r="7" fill="#ffb43a"/><path d="M0 19h32v6a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7z" fill="#14213d"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 120 120" role="img" aria-label="笨 · 稚拙">
+<style>
+  @media (prefers-color-scheme: dark) {
+    path[fill="#20231e"] { fill: #f8f5e9 }
+    path[fill="#60813B"] { fill: #a8c977 }
+  }
+</style>
+<path fill="#20231e" d="M53 45Q53 39 59 39Q65 39 65 45L65 52L99 49Q106 48 106 54Q106 59 101 59L75 61Q89 75 110 81Q117 83 114 90Q111 95 104 92Q82 84 65 64L66 89L78 88Q84 87 84 92Q85 97 79 98L66 99L66 109Q66 116 60 116Q54 116 54 109L54 100L41 101Q35 101 35 96Q35 91 40 91L54 90V66Q36 86 14 96Q7 99 5 93Q3 88 10 85Q31 74 42 63L18 65Q12 65 12 60Q12 55 17 55L53 53Z"/>
+<path fill="#60813B" d="M22 10Q25 4 31 7Q35 9 32 15L30 18L48 16Q54 15 54 20Q54 24 49 25L39 26L43 32Q46 38 40 39Q36 40 34 36L29 27L24 28L16 37Q12 41 8 38Q5 34 10 29Q19 18 22 10Z M69 8Q72 2 78 5Q82 7 78 15L105 12Q112 11 112 16Q113 21 107 22L91 23L96 30Q99 35 94 38Q89 40 86 35L79 24L72 25L65 33Q61 37 57 34Q53 31 58 25Q66 15 69 8Z"/>
+</svg>
