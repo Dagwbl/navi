@@ -8,10 +8,34 @@
   <title>Navi</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/rockies.webp" as="image">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="css/customize.css">
+  <script type="module" src="js/sky.js"></script>
 </head>
 <body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="sunrise" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M3 10l2 2m14 0 2-2M12 9V2M9 5l3-3 3 3"/></symbol>
+    <symbol id="sunset" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M3 10l2 2m14 0 2-2M12 2v7M9 6l3 3 3-3"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="magnify" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5.5 5.5"/></symbol>
+    <symbol id="web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.1" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="academic" viewBox="0 0 24 24"><path d="m1 9 11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3-1v6"/></symbol>
+    <symbol id="ai" viewBox="0 0 24 24"><path d="M10 5q1 8 8 9-7 1-8 8-1-7-8-8 7-1 8-9ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5M18 7l5 5-5 5M14.5 4l-5 16"/></symbol>
+    <symbol id="campus" viewBox="0 0 24 24"><path d="m2 8 10-6 10 6H2Zm3 3v6m4.7-6v6m4.6-6v6m4.7-6v6M2 21h20"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></symbol>
+    <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="settingsIcon" viewBox="0 0 24 24"><path d="m9.5 3 .5-1h4l.8 2.6 2 .9 2.6-1.1 2.1 3.5-1.9 2.2v3.8l1.9 2.2-2.1 3.5-2.6-1.1-2 .9L14 22h-4l-.8-2.6-2-.9-2.6 1.1-2.1-3.5 1.9-2.2v-3.8L2.5 7.9l2.1-3.5 2.6 1.1 2-.9Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 5l5 5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
+    <symbol id="light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14a9 9 0 0 1-10.5-11 9 9 0 1 0 10.5 11Z"/></symbol>
+  </svg>
   <h1 class="sr-only">Navi</h1>
 
   <header class="sky" id="sky">
@@ -21,22 +45,44 @@
         <time class="clock" id="clock"></time>
         <p class="date" id="date"></p>
       </div>
-      <p class="daylight" id="daylight"></p>
+      <div class="daylight" id="daylight">
+        <p><svg aria-hidden="true"><use href="#pin"/></svg><span id="place"></span></p>
+        <p class="sun-times" id="sunTimes">
+          <svg aria-hidden="true"><use href="#sunrise"/></svg><span class="sr-only">Sunrise</span><span id="rise"></span>
+          <svg aria-hidden="true"><use href="#sunset"/></svg><span class="sr-only">Sunset</span><span id="set"></span>
+        </p>
+        <p id="duration"></p>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="search" aria-label="Search">
-      <form class="search-bar" id="searchForm" role="search">
-        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search">
-        <button type="submit" id="searchButton">Search</button>
+      <form class="search-bar" id="searchForm" role="search" action="https://www.google.com/search" target="_blank" rel="noopener">
+        <label class="engine">
+          <span id="engineIcon"></span><span id="engineName"></span>
+          <svg aria-hidden="true"><use href="#down"/></svg>
+          <select id="engine" aria-label="Search with"></select>
+        </label>
+        <input id="searchInput" name="q" placeholder="Search the web" type="search" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search or find a shortcut" aria-keyshortcuts="/">
+        <kbd aria-hidden="true">/</kbd>
+        <div id="suggestions" hidden>
+          <ul id="matches" role="listbox" aria-label="Matching shortcuts"></ul>
+          <div id="quick" role="group" aria-label="Search once with"></div>
+        </div>
+        <button type="submit" id="searchButton"><svg aria-hidden="true"><use href="#magnify"/></svg><span>Search</span></button>
       </form>
 
       <div class="search-controls">
+        <label class="mode-picker">
+          <span id="modeName"></span><svg aria-hidden="true"><use href="#down"/></svg>
+          <select id="mobileMode" aria-label="Search mode"></select>
+        </label>
         <div class="modes" id="modes" role="group" aria-label="Search mode"></div>
         <div class="toggles">
-          <button type="button" id="recentToggle" aria-expanded="false" aria-controls="recentPanel">Recent</button>
-          <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">Filters</button>
+          <button type="button" id="recentToggle" aria-expanded="false" aria-controls="recentPanel" aria-label="Recent searches"><svg aria-hidden="true"><use href="#history"/></svg><span>Recent</span></button>
+          <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel" aria-label="Filters"><svg aria-hidden="true"><use href="#sliders"/></svg><span>Filters</span><b id="filterCount" hidden></b></button>
+          <button id="customize" type="button" aria-label="Customize" aria-haspopup="dialog" title="Customize"><svg aria-hidden="true"><use href="#settingsIcon"/></svg></button>
         </div>
       </div>
 
@@ -67,12 +113,103 @@
         <p class="note">Filters work best in Google. Language also works in Scholar, Bing and Brave. <button type="reset">Clear filters</button></p>
         <button type="submit" class="sr-only" tabindex="-1">Search with filters</button>
       </form>
-
-      <div class="engines" id="engines" role="group" aria-label="Search with"></div>
     </section>
 
     <nav class="shortcuts" id="shortcuts" aria-label="Shortcuts"></nav>
   </main>
-  <noscript><p class="wrap">This page needs JavaScript to show your shortcuts.</p></noscript>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <header>
+      <div class="row">
+        <h2 id="settingsTitle">Customize</h2>
+        <button id="closeSettings" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <div class="switcher" role="group" aria-label="Customize">
+        <button id="pageTab" aria-controls="pageOptions">Page</button>
+        <button id="linksTab" aria-controls="linkOptions">Shortcuts</button>
+      </div>
+    </header>
+    <div class="settings-body">
+      <section id="pageOptions">
+        <h3>Appearance</h3>
+        <div class="switcher" role="group" aria-label="Theme" data-pref="theme">
+          <button value="system"><svg aria-hidden="true"><use href="#monitor"/></svg>System</button>
+          <button value="light"><svg aria-hidden="true"><use href="#light"/></svg>Light</button>
+          <button value="dark"><svg aria-hidden="true"><use href="#moon"/></svg>Dark</button>
+        </div>
+        <h3>Header</h3>
+        <div class="layouts" role="group" aria-label="Header" data-pref="layout">
+          <button value="scenic">Scenic</button>
+          <button value="compact">Compact</button>
+          <button value="minimal">Minimal</button>
+        </div>
+        <div class="row">
+          <label for="clockFormat">Clock</label>
+          <select id="clockFormat"><option value="24">24-hour</option><option value="12">12-hour</option></select>
+        </div>
+        <div class="row">
+          <span>Daylight location</span>
+          <button id="editPlace"><span></span><svg aria-hidden="true"><use href="#pencil"/></svg></button>
+        </div>
+        <h3>Search and links</h3>
+        <label class="row">Open in a new tab<input type="checkbox" id="newTab" role="switch"></label>
+        <label class="row">Save recent searches<input type="checkbox" id="historyEnabled" role="switch"></label>
+        <p class="note">Turning this off clears recent searches.</p>
+      </section>
+      <section id="linkOptions" hidden>
+        <div class="row">
+          <select id="group" aria-label="Shortcut group"></select>
+          <button id="editGroup" aria-label="Edit group" title="Edit group"><svg aria-hidden="true"><use href="#pencil"/></svg></button>
+          <button id="addGroup"><svg aria-hidden="true"><use href="#plus"/></svg>Group</button>
+        </div>
+        <ul id="editorList"></ul>
+        <button id="addLink" class="primary"><svg aria-hidden="true"><use href="#plus"/></svg>Add shortcut</button>
+        <div class="backup row">
+          <button id="exportLinks">Export</button>
+          <button id="importLinks">Import</button>
+          <input type="file" accept=".json,application/json" id="upload" hidden>
+          <button id="restoreLinks">Restore defaults</button>
+        </div>
+        <p class="note" id="backupNote" role="status"></p>
+      </section>
+    </div>
+    <footer class="note" id="saveStatus" role="status">Saved in this browser only</footer>
+  </dialog>
+
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="editForm" autocomplete="off">
+      <h2 id="editorTitle"></h2>
+      <label id="editName">Name<input name="name" maxlength="64" required pattern=".*\S.*"></label>
+      <fieldset id="linkFields">
+        <label>Website<input name="url" inputmode="url" placeholder="example.com" required></label>
+        <div class="row">
+          <label>Group<select name="group"></select></label>
+          <label>Icon <span class="note">(optional)</span><input name="icon" placeholder="Emoji or letter" maxlength="16"></label>
+        </div>
+      </fieldset>
+      <label id="position">Position<select name="position"></select></label>
+      <fieldset id="placeFields">
+        <div class="row">
+          <label>Latitude<input type="number" name="lat" step="any" min="-90" max="90" required></label>
+          <label>Longitude<input type="number" name="lon" step="any" min="-180" max="180" required></label>
+        </div>
+        <label>Time zone<input name="timeZone" list="zones" placeholder="America/Edmonton" required></label>
+        <datalist id="zones"></datalist>
+        <div class="row">
+          <button id="locate" type="button"><svg aria-hidden="true"><use href="#pin"/></svg>Use my location</button>
+          <button id="defaultPlace" type="button">Default</button>
+        </div>
+        <p class="note">The clock follows your device. Sunrise and sunset use this location.</p>
+      </fieldset>
+      <p id="editNote" class="note" role="status"></p>
+      <div class="row actions">
+        <button id="remove" class="danger" type="button">Delete</button>
+        <button id="cancelEdit" type="button">Cancel</button>
+        <button id="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <noscript><style>.sky, .engine, .search-controls, kbd { display: none; } .search { margin-top: 24px; }</style>
+    <p class="wrap">Enable JavaScript for shortcuts, other search engines and the live sky.</p>
+  </noscript>
 </body>
 </html>

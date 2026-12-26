@@ -1,11 +1,28 @@
 # Navi
 
-A personal start page: search, daily shortcuts, and today's sky.
+A personal start page with search, shortcuts and a live daylight display. Plain HTML, CSS and JavaScript. No build step or third-party requests on load.
 
-- **Change shortcuts:** edit `data/navigation.json`. `icon` is an emoji or a file in `assets/icons/`; leave it out to show the first letter. This file is public, so keep private links out of it.
-- **Change search engines:** edit `js/search.js`.
-- **Change the place the sky is drawn for:** edit `PLACE` in `js/main.js`.
-- **Run it:** `python3 -m http.server 8000`, then open http://localhost:8000
-- **Test it:** `npm test`
+Run `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000). Run `npm test` for the Node.js tests.
 
-Font: Mona Sans, SIL Open Font License (`assets/fonts/LICENSE`).
+## Search
+
+- Press `/` to focus search. Use Alt/Option + 1–5 in the search box to switch modes.
+- The engine picker remembers your choice for each mode. Press Enter to use it, or pick another engine under **Search once with** for one query.
+- Type at least two characters to find a shortcut. Click a match or use ↑ or ↓ and Enter. Escape dismisses the list.
+- **Recent** holds up to ten searches on this device. **Filters** supports searches with an empty main field.
+
+## Customize
+
+Open the gear beside **Filters**. **Page** controls the theme, header, clock, daylight location, new tabs and search history. The clock follows the device. Sunrise and sunset follow the selected location, initially Edmonton. Location access is requested only when you choose **Use my location**.
+
+Click a group heading or open **Shortcuts** to edit, move or add links and groups. Use a letter or emoji for a custom icon. Blank icons fall back to the first letter or keep an existing site logo.
+
+Customizations live in browser storage for this site. Export a JSON backup of your shortcuts before clearing site data or changing browsers. **Restore defaults** discards local shortcut edits and uses the bundled list again.
+
+## Project defaults
+
+- [data/navigation.json](data/navigation.json) contains the public shortcuts. Keep private URLs out of it. Icons can also be filenames in `assets/icons/`.
+- [js/search.js](js/search.js) defines modes and search engines.
+- [js/preferences.js](js/preferences.js) sets the default daylight location.
+
+Font — Mona Sans, [SIL Open Font License](assets/fonts/LICENSE).

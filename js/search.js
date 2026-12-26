@@ -23,7 +23,7 @@ export const engines = {
   perplexity: { label: 'Perplexity', icon: 'perplexity.png', url: 'https://www.perplexity.ai/search?q={query}' },
 }
 
-// The first engine in each mode is the one Enter uses.
+// Each mode defaults to its first engine until the user picks one.
 export const modes = {
   web: {
     label: 'Web',
@@ -102,4 +102,20 @@ export function parseRecents(raw) {
 
 export function addRecent(list, query, time) {
   return [{ query, time }, ...list.filter((r) => r.query !== query)].slice(0, 10)
+}
+
+// A mode remembers either an engine or a campus search category.
+export function searchChoice(mode, saved) {
+  const { engines: keys, categories } = modes[mode]
+  const options = categories ?? keys
+  const selected = options.includes(saved) ? saved : options[0]
+  return categories ? { engine: keys[0], category: selected } : { engine: selected }
+}
+
+export function matchShortcuts(items, text) {
+  const term = text.trim().toLowerCase()
+  if (term.length < 2) return []
+  const rank = (item) => item.name.toLowerCase().indexOf(term)
+  return items.filter((item) => rank(item) >= 0)
+    .sort((a, b) => rank(a) - rank(b)).slice(0, 4)
 }

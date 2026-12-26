@@ -1,157 +1,38 @@
-import { altitude, sunTimes, dayBounds, skyColors, mix } from './sun.js'
-import { engines, modes, composeQuery, buildUrl, parseRecents, addRecent } from './search.js'
-
-// The sky is drawn for this place.
-const PLACE = { name: 'Edmonton', lat: 53.546, lon: -113.494, timeZone: 'America/Edmonton' }
-
-const $ = (id) => document.getElementById(id)
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props)
-  node.append(...children)
-  return node
-}
-
-// Storage can be blocked or full; the page must work without it.
-const store = {
-  get(key) { try { return localStorage.getItem(key) } catch { return null } },
-  set(key, value) { try { localStorage.setItem(key, value) } catch { /* not saved */ } },
-}
-
-function iconFor(name, icon) {
-  const letter = () => el('span', { className: 'icon icon-letter', ariaHidden: 'true', textContent: [...name][0] })
-  if (!icon) return letter()
-  if (!icon.endsWith('.png')) return el('span', { className: 'icon', ariaHidden: 'true', textContent: icon })
-  const img = el('img', { className: 'icon', alt: '', width: 20, height: 20, src: `assets/icons/${icon}` })
-  img.addEventListener('error', () => img.replaceWith(letter()), { once: true })
-  return img
-}
-
-/* Sky */
-
-const stars = Array.from({ length: 70 }, (_, i) => {
-  const r = (n) => { const x = Math.sin((i + 1) * n) * 43758.5453; return x - Math.floor(x) }
-  return [r(12.9898), r(78.233), 0.5 + r(37.719) * 0.9]
-})
-
-function drawSky(at) {
-  const [start, end] = dayBounds(at, PLACE.timeZone)
-  const width = $('sky').clientWidth
-  const height = $('sky').clientHeight
-  const horizon = Math.round(height * 0.66)
-  const up = (horizon - 28) / 62
-  const depth = height - horizon - 44 // stay clear of the search bar
-  const x = (t) => ((t - start) / (end - start)) * width
-  // Same slope through the horizon, easing off below it
-  const y = (alt) => alt > 0 ? horizon - alt * up : horizon + depth * Math.tanh((-alt * up) / depth)
-  const alt = altitude(at, PLACE.lat, PLACE.lon)
-
-  let path = ''
-  for (let i = 0; i <= 144; i++) {
-    const t = start + ((end - start) * i) / 144
-    path += `${i ? 'L' : 'M'}${x(t).toFixed(1)} ${y(altitude(t, PLACE.lat, PLACE.lon)).toFixed(1)}`
-  }
-
-  const [top, low] = skyColors(alt)
-  $('sky').style.setProperty('--sky-top', top)
-  $('sky').style.setProperty('--sky-low', low)
-  $('sky').style.setProperty('--under', mix(top, '#0c183e', 0.6))
-  $('sky').style.setProperty('--horizon', `${horizon}px`)
-
-  const starlight = Math.min(1, Math.max(0, (-alt - 5) / 9))
-  const skyBox = $('sky').getBoundingClientRect()
-  const text = starlight
-    ? [$('clock').parentElement, $('daylight')].map((n) => {
-        const b = n.getBoundingClientRect()
-        return { left: b.left - skyBox.left, right: b.right - skyBox.left, bottom: b.bottom - skyBox.top }
-      })
-    : []
-  const dots = starlight
-    ? stars
-      .map(([sx, sy, r]) => [sx * width, sy * horizon * 0.94, r])
-      .filter(([sx, sy]) => !text.some((b) => sx > b.left - 12 && sx < b.right + 12 && sy < b.bottom + 8))
-      .map(([sx, sy, r]) => `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${r.toFixed(2)}"/>`).join('')
-    : ''
-  const cx = x(at).toFixed(1)
-  const cy = y(alt).toFixed(1)
-  const sun = alt > -0.833
-    ? `<circle class="sun-glow" cx="${cx}" cy="${cy}" r="30"/><circle class="sun" cx="${cx}" cy="${cy}" r="11"/>`
-    : `<circle class="sun-down" cx="${cx}" cy="${cy}" r="8"/>`
-
-  const chart = $('skyChart')
-  chart.setAttribute('viewBox', `0 0 ${width} ${height}`)
-  chart.innerHTML = `
-    <clipPath id="above"><rect width="${width}" height="${horizon}"/></clipPath>
-    <clipPath id="below"><rect y="${horizon}" width="${width}" height="${height - horizon}"/></clipPath>
-    <g class="stars" opacity="${starlight}">${dots}</g>
-    <path class="path-up" clip-path="url(#above)" d="${path}"/>
-    <path class="path-down" clip-path="url(#below)" d="${path}"/>
-    ${sun}`
-}
-
-const timeText = (t, timeZone) => new Date(t).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone })
-
-function drawText(now) {
-  const [start, end] = dayBounds(now, PLACE.timeZone)
-  $('clock').textContent = timeText(now)
-  $('clock').dateTime = timeText(now)
-  $('date').textContent = new Date(now).toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric' })
-  const { rise, set } = sunTimes(start, end, PLACE.lat, PLACE.lon)
-  if (rise && set > rise) {
-    const away = timeText(now) !== timeText(now, PLACE.timeZone)
-    const minutes = Math.round((set - rise) / 6e4)
-    $('daylight').replaceChildren(
-      el('span', { textContent: `${Math.floor(minutes / 60)} h ${minutes % 60} min of daylight in ${PLACE.name}` }),
-      el('span', { textContent: `Sunrise ${timeText(rise, PLACE.timeZone)}, sunset ${timeText(set, PLACE.timeZone)}${away ? ' local time' : ''}` }),
-    )
-  } else {
-    $('daylight').replaceChildren()
-  }
-}
-
-let arriving = false
-
-function tick() {
-  const now = Date.now()
-  drawText(now)
-  if (!arriving) drawSky(now)
-  setTimeout(tick, 60000 - (now % 60000) + 20)
-}
-
-// On load the sun travels from midnight to its place now.
-function arrive() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return
-  const now = Date.now()
-  const [start] = dayBounds(now, PLACE.timeZone)
-  const began = performance.now()
-  arriving = true
-  const step = (frame) => {
-    const p = Math.min(1, Math.max(0, (frame - began) / 1300))
-    drawSky(start + (now - start) * (1 - (1 - p) ** 3))
-    if (p < 1) requestAnimationFrame(step)
-    else arriving = false
-  }
-  requestAnimationFrame(step)
-}
+import { engines, modes, composeQuery, buildUrl, parseRecents, addRecent, searchChoice, matchShortcuts } from './search.js'
+import { prefs, store, readGroups } from './preferences.js'
+import { $, el, iconFor, glyph } from './ui.js'
+import { customize } from './customize.js'
 
 /* Search */
 
+const wide = matchMedia('(min-width: 700px)')
+const finePointer = matchMedia('(pointer: fine)')
+const input = $('searchInput')
+const picker = $('engine')
+const choices = Object.fromEntries(Object.keys(modes).map((key) => [key, store.get(`naviEngine:${key}`)]))
 let mode = store.get('naviMode')
 if (!Object.hasOwn(modes, mode ?? '')) mode = 'web'
-let recents = parseRecents(store.get('naviRecents'))
+let recents = prefs.history ? parseRecents(store.get('naviRecents')) : []
 
-const filters = () => ({ ...Object.fromEntries(new FormData($('filterPanel'))), text: $('searchInput').value })
+function visit(url) {
+  if (prefs.newTab) window.open(url, '_blank', 'noopener')
+  else window.location.assign(url)
+}
 
-function search(engineKey, category) {
+const filters = () => ({ ...Object.fromEntries(new FormData($('filterPanel'))), text: input.value })
+
+function search(choice = choices[mode]) {
+  const { engine: engineKey, category } = searchChoice(mode, choice)
   const values = filters()
   const query = composeQuery(values, engineKey)
-  if (!query) return $('searchInput').focus()
-  window.open(buildUrl(engineKey, values, category), '_blank', 'noopener')
+  if (!query) return input.focus()
+  togglePanel()
   const typed = values.text.trim()
-  if (typed) {
+  if (typed && prefs.history) {
     recents = addRecent(recents, typed, Date.now())
     saveRecents()
   }
+  visit(buildUrl(engineKey, values, category))
 }
 
 function saveRecents() {
@@ -161,6 +42,13 @@ function saveRecents() {
 
 function renderRecents() {
   const panel = $('recentPanel')
+  $('recentToggle').hidden = !prefs.history
+  if (!prefs.history) {
+    recents = []
+    panel.replaceChildren()
+    store.set('naviRecents', null)
+    return
+  }
   if (!recents.length) {
     panel.replaceChildren(el('p', { className: 'note', textContent: 'Searches you make here will be listed in this browser only.' }))
     return
@@ -168,8 +56,9 @@ function renderRecents() {
   const items = recents.map(({ query }) => {
     const button = el('button', { type: 'button', textContent: query })
     button.addEventListener('click', () => {
-      $('searchInput').value = query
-      $('searchInput').focus()
+      togglePanel()
+      input.value = query
+      input.focus()
     })
     return el('li', {}, button)
   })
@@ -178,41 +67,73 @@ function renderRecents() {
   panel.replaceChildren(el('ul', { className: 'recents' }, ...items), el('p', { className: 'note' }, clear))
 }
 
+function selectMode(key) {
+  mode = key
+  store.set('naviMode', key)
+  showMode()
+  if (finePointer.matches) input.focus()
+}
+
 function renderModes() {
-  $('modes').replaceChildren(...Object.entries(modes).map(([key, { label }]) => {
-    const button = el('button', { type: 'button', textContent: label })
+  for (const [key, { label }] of Object.entries(modes)) {
+    const button = el('button', { type: 'button', onclick: () => selectMode(key) }, glyph(key), label)
     button.dataset.mode = key
-    button.addEventListener('click', () => {
-      mode = key
-      store.set('naviMode', key)
-      showMode()
-      if (matchMedia('(pointer: fine)').matches) $('searchInput').focus()
-    })
-    return button
-  }))
+    const number = $('modes').childElementCount + 1
+    button.title = `${label} (Alt + ${number})`
+    button.setAttribute('aria-keyshortcuts', `Alt+${number}`)
+    $('modes').append(button)
+    $('mobileMode').append(new Option(label, key))
+  }
+  $('mobileMode').onchange = () => selectMode($('mobileMode').value)
 }
 
 function showMode() {
-  const { placeholder, engines: keys, categories } = modes[mode]
+  const { engines: keys, categories, label } = modes[mode]
+  $('mobileMode').value = mode
+  $('modeName').replaceChildren(glyph(mode), label)
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode)
-  $('searchInput').placeholder = placeholder
-  $('searchButton').textContent = `Search ${engines[keys[0]].label}`
-  const choices = categories
-    ? categories.map((c) => [keys[0], c === 'Main' ? 'Everything' : c, c])
-    : keys.map((k) => [k, engines[k].label])
-  $('engines').replaceChildren(...choices.map(([key, label, category]) => {
-    const button = el('button', { type: 'button' }, ...(categories ? [] : [iconFor(label, engines[key].icon)]), label)
-    button.addEventListener('click', () => search(key, category))
-    return button
-  }))
+  picker.replaceChildren(...(categories ?? keys).map((value) =>
+    new Option(categories ? (value === 'Main' ? 'Everything' : value) : engines[value].label, value)))
+  showEngine()
 }
+
+function showEngine() {
+  const { engine, category } = searchChoice(mode, choices[mode])
+  const { label, icon } = engines[engine]
+  picker.value = category ?? engine
+  picker.setAttribute('aria-label', category ? 'Campus search category' : 'Search with')
+  const scoped = category && category !== 'Main'
+  const scope = scoped ? `${label} · ${category}` : label
+  picker.title = `Search with ${scope}`
+  $('engineIcon').replaceChildren(iconFor(label, icon))
+  $('engineName').textContent = category ? (scoped ? category : 'Everything') : label
+  $('searchButton').setAttribute('aria-label', `Search ${scope}`)
+  input.placeholder = scoped ? `Search ${category}` : modes[mode].placeholder
+  if (mode === 'web' && wide.matches) input.placeholder += ' or find a shortcut'
+  if (!wide.matches && mode !== 'web') {
+    input.placeholder = scoped ? `Search ${category}` : { academic: 'Search papers', campus: 'Search UAlberta', code: 'Search code', ai: 'Ask a question' }[mode]
+  }
+  renderQuickSearch()
+  if (document.activeElement === input) suggest()
+}
+
+wide.addEventListener('change', showEngine)
+picker.addEventListener('change', () => {
+  choices[mode] = picker.value
+  store.set(`naviEngine:${mode}`, picker.value)
+  showEngine()
+  if (finePointer.matches && !picker.matches(':focus-visible')) input.focus()
+})
 
 function markFilters() {
   const count = [...new FormData($('filterPanel')).values()].filter((v) => v.trim()).length
-  $('filterToggle').textContent = count ? `Filters (${count})` : 'Filters'
+  $('filterCount').hidden = !count
+  $('filterCount').textContent = count
+  $('filterToggle').setAttribute('aria-label', count ? `Filters (${count})` : 'Filters')
 }
 
 function togglePanel(name) {
+  hideMatches()
   for (const n of ['recent', 'filter']) {
     const open = n === name && $(`${n}Panel`).hidden
     $(`${n}Panel`).hidden = !open
@@ -223,7 +144,7 @@ function togglePanel(name) {
 for (const id of ['searchForm', 'filterPanel']) {
   $(id).addEventListener('submit', (event) => {
     event.preventDefault()
-    search(modes[mode].engines[0])
+    search()
   })
 }
 $('filterPanel').addEventListener('input', markFilters)
@@ -232,28 +153,158 @@ $('recentToggle').addEventListener('click', () => togglePanel('recent'))
 $('filterToggle').addEventListener('click', () => togglePanel('filter'))
 
 document.addEventListener('keydown', (event) => {
+  if (document.querySelector('dialog[open]') || event.isComposing) return
+  if (event.key === 'Escape' && suggestions.contains(event.target)) {
+    input.focus()
+    hideMatches()
+    return
+  }
+  if (event.key === 'Escape' && (!$('recentPanel').hidden || !$('filterPanel').hidden)) {
+    event.preventDefault()
+    input.focus()
+    togglePanel()
+    return
+  }
+  if (event.target === input && event.code.startsWith('Digit') && event.altKey && !event.ctrlKey && !event.metaKey) {
+    const key = Object.keys(modes)[Number(event.code.slice(5)) - 1]
+    if (key) {
+      event.preventDefault()
+      selectMode(key)
+    }
+    return
+  }
   if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
   if (event.target.closest?.('input, select, textarea')) return
   event.preventDefault()
-  $('searchInput').focus()
-  $('searchInput').select()
+  input.focus()
+  input.select()
 })
 
 /* Shortcuts */
+
+const matches = $('matches')
+let groups = []
+let shortcuts = []
+const suggestions = $('suggestions')
+let active = -1
+
+function hideMatches() {
+  active = -1
+  suggestions.hidden = true
+  input.setAttribute('aria-expanded', 'false')
+  input.removeAttribute('aria-activedescendant')
+}
+
+function renderQuickSearch() {
+  const { categories, engines: keys } = modes[mode]
+  const other = (categories ?? keys).filter((key) => key !== picker.value)
+  $('quick').replaceChildren(el('span', { textContent: 'Search once with' }), ...other.map((key) => {
+    const label = categories ? (key === 'Main' ? 'Everything' : key) : engines[key].label
+    const button = el('button', { type: 'button', title: label, ariaLabel: `Search once with ${label}`, onclick: () => search(key) })
+    if (categories) button.append(label)
+    else button.append(iconFor(label, engines[key].icon), el('span', { textContent: label }))
+    return button
+  }))
+}
+
+function suggest() {
+  hideMatches()
+  if (!$('filterPanel').hidden || !$('recentPanel').hidden) return
+  if (!input.value.trim()) return
+  const results = matchShortcuts(shortcuts, input.value)
+  matches.replaceChildren(...results.map(({ name, icon, url }, index) => {
+    const option = el('li', { id: `match-${index}`, role: 'option', ariaSelected: 'false' },
+      iconFor(name, icon), name, el('span', { textContent: 'Open ↗' }))
+    option.addEventListener('click', () => {
+      hideMatches()
+      visit(url)
+    })
+    return option
+  }))
+  suggestions.hidden = false
+  input.setAttribute('aria-expanded', String(results.length > 0))
+}
+
+input.addEventListener('input', suggest)
+input.addEventListener('focus', suggest)
+// Leave room for matches above a phone's on-screen keyboard.
+window.visualViewport?.addEventListener('resize', () => {
+  if (!finePointer.matches && document.activeElement === input && window.visualViewport.height < innerHeight * .8) {
+    $('searchForm').scrollIntoView({ block: 'start' })
+  }
+})
+input.addEventListener('click', () => { if (suggestions.hidden) suggest() })
+suggestions.addEventListener('mousedown', (event) => event.preventDefault())
+document.addEventListener('focusin', (event) => {
+  if (event.target !== input && !suggestions.contains(event.target)) hideMatches()
+})
+document.addEventListener('pointerdown', (event) => {
+  if (event.target !== input && !suggestions.contains(event.target)) hideMatches()
+})
+input.addEventListener('keydown', (event) => {
+  if (event.isComposing) return
+  if (event.key === 'ArrowDown' && suggestions.hidden) suggest()
+  if (suggestions.hidden) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    hideMatches()
+  } else if (event.key === 'Enter' && active >= 0) {
+    event.preventDefault()
+    matches.children[active].click()
+  } else if (matches.children.length && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    event.preventDefault()
+    const options = matches.children
+    if (active >= 0) options[active].ariaSelected = 'false'
+    const direction = event.key === 'ArrowDown' ? 1 : -1
+    if (active === -1 && direction === -1) active = 0
+    active = (active + direction + options.length) % options.length
+    options[active].ariaSelected = 'true'
+    options[active].scrollIntoView({ block: 'nearest' })
+    input.setAttribute('aria-activedescendant', options[active].id)
+  }
+})
+
+// When groups wrap, fill the first available space below a shorter group.
+// The grid uses 2px tracks so wrapped labels and font changes still fit.
+const sizes = new ResizeObserver((entries) => {
+  for (const { target, contentRect } of entries) {
+    target.style.gridRowEnd = `span ${Math.ceil(contentRect.height / 2) + 11}`
+  }
+})
+
+function renderShortcuts(data) {
+  sizes.disconnect()
+  groups = data
+  const sections = groups.map(({ name, items }, index) => {
+    const links = items.map((item) => {
+      const props = { title: item.name, href: item.url, target: prefs.newTab ? '_blank' : '_self', rel: 'noopener' }
+      return el('li', {}, el('a', props, iconFor(item.name, item.icon), el('span', { className: 'link-label' }, item.name)))
+    })
+    const edit = el('button', { title: `Edit ${name}`, ariaLabel: `Edit ${name}`, onclick: () => settings.openGroup(index) },
+      el('span', { textContent: name }), glyph(items.length ? 'pencil' : 'plus'))
+    return el('section', {}, el('h2', {}, edit), el('ul', {}, ...links))
+  })
+  $('shortcuts').replaceChildren(...sections)
+  for (const section of sections) sizes.observe(section)
+  shortcuts = groups.flatMap((group) => group.items)
+  if (document.activeElement === input) suggest()
+}
+
+const settings = customize(() => {
+  togglePanel()
+  renderRecents()
+  if (groups.length) renderShortcuts(groups)
+}, renderShortcuts)
 
 async function loadShortcuts() {
   try {
     const response = await fetch('data/navigation.json')
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const { groups } = await response.json()
-    $('shortcuts').replaceChildren(...groups.map(({ name, items }) =>
-      el('section', {},
-        el('h2', { textContent: name }),
-        el('ul', {}, ...items.map((item) =>
-          el('li', {}, el('a', { href: item.url, target: '_blank', rel: 'noopener' }, iconFor(item.name, item.icon), item.name)))))))
+    settings.load(readGroups(await response.json()))
   } catch (error) {
     console.error(error)
-    $('shortcuts').replaceChildren(el('p', { className: 'note', textContent: 'Shortcuts didn’t load. Reload the page to try again.' }))
+    settings.load(null)
+    if (!groups.length) $('shortcuts').replaceChildren(el('p', { className: 'note', textContent: 'Shortcuts didn’t load. Reload the page to try again.' }))
   }
 }
 
@@ -262,10 +313,4 @@ showMode()
 renderRecents()
 markFilters()
 loadShortcuts()
-tick()
-arrive()
-new ResizeObserver(() => { if (!arriving) drawSky(Date.now()) }).observe($('sky'))
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { drawText(Date.now()); if (!arriving) drawSky(Date.now()) }
-})
-if (matchMedia('(pointer: fine)').matches) $('searchInput').focus({ preventScroll: true })
+if (finePointer.matches) input.focus({ preventScroll: true })

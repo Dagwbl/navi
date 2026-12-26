@@ -28,14 +28,23 @@ export function sunTimes(startMs, endMs, lat, lon) {
   return { rise, set }
 }
 
-// The 24 hours, midnight to midnight, that contain `ms` in a time zone.
+// Resolve both midnights separately. The UTC offset can change during the day.
 export function dayBounds(ms, timeZone) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone, hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric',
-  }).formatToParts(ms)
-  const n = (type) => Number(parts.find((p) => p.type === type).value)
-  const start = Math.floor(ms / 1000) * 1000 - (n('hour') * 3600 + n('minute') * 60 + n('second')) * 1000
-  return [start, start + 864e5]
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone, year: 'numeric', month: 'numeric', day: 'numeric',
+    hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric',
+  })
+  function wallTime(t) {
+    const parts = Object.fromEntries(formatter.formatToParts(t).map(({ type, value }) => [type, Number(value)]))
+    return Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second)
+  }
+  function midnight(date) {
+    let t = date
+    for (let i = 0; i < 2; i++) t += date - wallTime(t)
+    return t
+  }
+  const day = Math.floor(wallTime(ms) / 864e5) * 864e5
+  return [midnight(day), midnight(day + 864e5)]
 }
 
 const SKY = [

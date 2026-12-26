@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { engines, modes, composeQuery, buildUrl, parseRecents, addRecent } from '../js/search.js'
+import { engines, modes, composeQuery, buildUrl, parseRecents, addRecent, searchChoice, matchShortcuts } from '../js/search.js'
 
 test('awkward characters survive encoding', () => {
   for (const q of ['a&b #c', "$& $' 100%", '垂暮的乡村', '"x" + y']) {
@@ -45,4 +45,26 @@ test('recents dedupe and cap at 10', () => {
   l = addRecent(l, 'q5', 99)
   assert.equal(l.length, 10); assert.deepEqual(l[0], { query: 'q5', time: 99 })
   assert.equal(l.filter(r => r.query === 'q5').length, 1)
+})
+
+test('the selected engine must belong to the current mode', () => {
+  assert.deepEqual(searchChoice('web', 'brave'), { engine: 'brave' })
+  assert.deepEqual(searchChoice('web', 'invalid'), { engine: 'google' })
+  assert.deepEqual(searchChoice('code', 'scholar'), { engine: 'github' })
+  assert.deepEqual(searchChoice('academic', null), { engine: 'scholar' })
+})
+
+test('campus remembers a category and defaults to everything', () => {
+  assert.deepEqual(searchChoice('campus', 'Courses'), { engine: 'uofa', category: 'Courses' })
+  assert.deepEqual(searchChoice('campus', 'old'), { engine: 'uofa', category: 'Main' })
+})
+
+test('shortcut matches prefer prefixes, preserve ties and leave original links in order', () => {
+  const names = ['Google Scholar', 'Scholar Mirror', 'Semantic Scholar', 'WordSearch']
+  const items = names.map((name) => ({ name }))
+  assert.deepEqual(matchShortcuts(items, ' SchO '), [items[1], items[0], items[2]])
+  assert.deepEqual(matchShortcuts(items, 's'), [])
+  assert.deepEqual(matchShortcuts(items, '  '), [])
+  assert.deepEqual(items.map((i) => i.name), names)
+  assert.equal(matchShortcuts([...items, ...items], 'sch').length, 4)
 })

@@ -33,3 +33,11 @@ test('the day runs midnight to midnight where the sky is, not on this device', (
   assert.equal(start, Date.parse('2026-07-01T00:00-06:00'))
   assert.equal(end, Date.parse('2026-07-02T00:00-06:00'))
 })
+
+test('both sides of a clock change share the same local day', () => {
+  for (const [date, hours] of [['2025-03-09', 23], ['2025-11-02', 25]]) {
+    const bounds = dayBounds(Date.parse(date + 'T05:30Z'), 'America/Toronto')
+    assert.deepEqual(bounds, dayBounds(Date.parse(date + 'T18:00Z'), 'America/Toronto'))
+    assert.equal(bounds[1] - bounds[0], hours * 36e5)
+  }
+})
