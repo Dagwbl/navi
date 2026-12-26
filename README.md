@@ -9,7 +9,7 @@ Vercel runs `npm run build` and serves `dist/`. Each release uses a content-base
 ## Search
 
 - Press `/` to focus search. Use Alt/Option + 1–5 in the search box to switch modes.
-- Hover, tap or press Enter on the engine button. Each mode remembers its selection. Campus starts with Queen’s University and includes UAlberta categories. Press Enter to use it, or pick another engine under **Search once with** for one query.
+- Open the engine menu on the right by hovering, tapping or pressing Enter. Choosing an engine runs your query and remembers the choice. With an empty query, it just selects the engine. Campus starts with Queen’s University and includes UAlberta categories. Press Enter to use it, or pick another engine under **Search once with** for one query.
 - Type at least two characters to find a shortcut. Click a match or use ↑ or ↓ and Enter. Escape dismisses the list.
 - **Recent** holds up to ten searches on this device. **Filters** supports searches with an empty main field.
 
@@ -17,7 +17,7 @@ Vercel runs `npm run build` and serves `dist/`. Each release uses a content-base
 
 Open the gear beside **Filters**. **Page** controls the theme, header, clock, location, new tabs and search history. The clock, date, sunrise and sunset follow the selected location, initially Kingston, Ontario. Location access is requested only when you choose **Use my location**.
 
-Spotlight changes daily. Use the information button for photo credits or the arrow for another photo. The production endpoint reads Microsoft’s Canadian Desktop Spotlight feed. Static previews and feed failures use a small list of Microsoft photo URLs. Images load directly from Microsoft without sending your saved location. Choose **Minimal** to skip photo loading on startup.
+Spotlight fills the screen and changes daily. Compact keeps the photo in the header. Use the information button for photo credits or the arrow for another photo. The production endpoint reads Microsoft’s Canadian Desktop Spotlight feed. Static previews and feed failures use a small list of Microsoft photo URLs. Images load directly from Microsoft without sending your saved location. Choose **Minimal** to skip photo loading on startup.
 
 Click a group heading or open **Shortcuts** to edit, move or add links and groups. Use a letter or emoji for a custom icon. Blank icons fall back to the first letter or keep an existing site logo.
 

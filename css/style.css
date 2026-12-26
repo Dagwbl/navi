@@ -8,6 +8,7 @@
 
 :root {
   color-scheme: light dark;
+  --sky-height: clamp(264px, 100svh - 500px, min(378px, 29vw));
   --ground: light-dark(#f6f8fc, #101725);
   --surface: light-dark(#fff, #1b2537);
   --ink: light-dark(#192942, #edf2ff);
@@ -61,7 +62,7 @@ svg:not(.symbols) {
 
 .sky {
   position: relative;
-  height: clamp(264px, 100svh - 500px, min(378px, 29vw));
+  height: var(--sky-height);
   color: white;
   background: linear-gradient(125deg, #12375c, #397990 54%, #224268);
   overflow: hidden;
@@ -167,27 +168,28 @@ svg:not(.symbols) {
   gap: 14px;
   border-bottom: 1px solid var(--line);
 }
-.engine { position: relative; }
+.engine { position: relative; flex: none; }
 #engine {
-  border: 0;
-  background: none;
-  white-space: nowrap;
+  height: 44px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
-  gap: 9px;
-  border-radius: 9px;
-  padding: 10px 7px;
-  color: var(--soft);
+  gap: 8px;
+  white-space: nowrap;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--action) 15%, transparent);
+  background: var(--tint);
+  color: var(--action);
 }
 #engineName { color: var(--ink); font-weight: 600; }
 .mode-picker { display: none; }
-#engine:hover, #engine[aria-expanded="true"] { background: var(--hover); }
+#engine:hover, #engine[aria-expanded="true"] { background: color-mix(in srgb, var(--action) 12%, var(--tint)); }
 #engine[aria-expanded="true"] svg { transform: rotate(180deg); }
 #engineMenu {
   position: absolute;
   z-index: 3;
   top: calc(100% + 6px);
-  left: -4px;
+  right: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: min(456px, 100vw - 56px);
@@ -227,9 +229,8 @@ svg:not(.symbols) {
 .search-bar input {
   flex: 1;
   min-width: 0;
-  padding: 0 0 0 22px;
+  padding: 0 0 0 8px;
   border: 0;
-  border-left: 1px solid var(--line);
   outline: 0;
   background: none;
   caret-color: var(--action);
@@ -250,20 +251,6 @@ kbd {
   font: 14px system-ui;
 }
 input:focus + kbd, input:not(:placeholder-shown) + kbd { visibility: hidden; }
-#searchButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  height: 48px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--action);
-  color: var(--on-action);
-  font-weight: 600;
-}
-#searchButton:hover { filter: brightness(1.1); }
 .search-controls, .modes, .toggles { display: flex; align-items: center; gap: 4px; }
 .search-controls { justify-content: space-between; padding-block: 12px; margin-inline: -4px; }
 .search-controls button {
@@ -476,7 +463,7 @@ img.icon { object-fit: contain; }
   .sky-text { padding-top: 22px; }
 }
 @media (max-height: 700px) and (min-width: 1000px) {
-  .sky { height: 232px; }
+  :root { --sky-height: 232px; }
   .search-bar { height: 72px; }
   .shortcuts { margin-block: 20px 0; }
   .shortcuts a { min-height: 38px; }
@@ -501,7 +488,7 @@ img.icon { object-fit: contain; }
 }
 @media (max-width: 699px) {
   .wrap { width: calc(100% - 32px); }
-  .sky { height: 232px; }
+  :root { --sky-height: 232px; }
   .clock { font-size: clamp(36px, 11vw, 48px); }
   .photo-tools { bottom: 44px; }
   .date { font-size: 13px; margin-top: 5px; }
@@ -516,11 +503,10 @@ img.icon { object-fit: contain; }
   #duration { font-size: 12px; }
   .search { padding: 0 10px; margin-top: -32px; border-radius: 16px; }
   .search-bar { height: 64px; gap: 8px; }
-  #engine { padding-inline: 4px; gap: 4px; }
+  #engine { padding-inline: 9px; gap: 4px; border-radius: 10px; }
   #engineIcon .icon { width: 20px; height: 20px; }
-  .search-bar input { font-size: 16px; padding-left: 12px; }
-  #searchButton { height: 42px; width: 44px; padding: 0; border-radius: 10px; }
-  kbd, #searchButton span, .modes svg { display: none; }
+  .search-bar input { font-size: 16px; padding-left: 4px; }
+  kbd, .modes svg { display: none; }
   .search-controls { padding-block: 7px; margin-inline: 0; }
   .modes { display: none; }
   .mode-picker, #modeName { display: flex; align-items: center; gap: 6px; }
@@ -570,6 +556,42 @@ img.icon { object-fit: contain; }
 }
 
 
+/* Full-screen Spotlight. Keep the image stationary as shortcut groups scroll. */
+[data-layout="scenic"] body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  background: linear-gradient(125deg, #12375c, #397990 54%, #224268);
+}
+[data-layout="scenic"] .sky { background: none; overflow: visible; }
+[data-layout="scenic"] #spotlightPhoto { position: fixed; z-index: -2; }
+[data-layout="scenic"] .sky::before { display: none; }
+[data-layout="scenic"] body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #061329a8, #06132920 calc(var(--sky-height) * .7),
+      #040e1daa calc(var(--sky-height) + 108px), #040e1dd9 calc(var(--sky-height) + 330px)),
+    linear-gradient(100deg, #07142655, transparent 40% 60%, #07142655);
+}
+[data-layout="scenic"] .search {
+  background: color-mix(in srgb, var(--surface) 91%, transparent);
+  backdrop-filter: blur(24px) saturate(135%);
+  box-shadow: inset 0 0 0 1px #ffffff30, 0 8px 32px #04102024;
+}
+[data-layout="scenic"] .shortcuts {
+  color: white;
+  --soft: #d7e4f5;
+  --hover: #ffffff24;
+  --action: white;
+  text-shadow: 0 1px 4px #061128ba;
+}
+[data-layout="scenic"] .shortcuts a { font-weight: 550; }
+[data-layout="scenic"] .shortcuts .icon { text-shadow: none; }
+[data-layout="scenic"] .shortcuts .icon-letter { background: #315c9e; color: white; }
 /* Alternate header sizes */
 [data-layout="compact"] .sky { height: 174px; }
 [data-layout="compact"] .sky-text { padding-top: 14px; }

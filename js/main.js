@@ -122,10 +122,9 @@ function showEngine() {
   const options = searchOptions(mode)
   const selected = options.find((o) => o.value === choices[mode]) ?? options[0]
   const { label, icon, category } = selected
-  picker.setAttribute('aria-label', `Search with ${label}`)
+  picker.setAttribute('aria-label', `Choose an engine to search, currently ${label}`)
   $('engineIcon').replaceChildren(iconFor(label, icon))
   $('engineName').textContent = category && category !== 'Main' ? category : label
-  $('searchButton').setAttribute('aria-label', `Search ${label}`)
   input.placeholder = modes[mode].placeholder
   if (mode === 'web' && wide.matches) input.placeholder += ' or find a shortcut'
   if (category) input.placeholder = category === 'Main' ? 'Search UAlberta' : `Search ${category}`
@@ -139,8 +138,9 @@ function showEngine() {
         choices[mode] = option.value
         store.set(`naviEngine:${mode}`, option.value)
         closeMenu()
+        picker.focus({ preventScroll: true })
         showEngine()
-        input.focus()
+        search(option.value)
       },
     }, iconFor(option.label, option.icon), option.label)
     return item
@@ -308,7 +308,7 @@ window.visualViewport?.addEventListener('resize', () => {
 input.addEventListener('click', () => { if (suggestions.hidden) suggest() })
 suggestions.addEventListener('mousedown', (event) => event.preventDefault())
 document.addEventListener('focusin', (event) => {
-  if (event.target !== input && !suggestions.contains(event.target)) hideMatches()
+  if (!$('searchForm').contains(event.target)) hideMatches()
 })
 document.addEventListener('pointerdown', (event) => {
   if (event.target !== input && !suggestions.contains(event.target)) hideMatches()

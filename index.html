@@ -67,20 +67,19 @@
   <main class="wrap">
     <section class="search" aria-label="Search">
       <form class="search-bar" id="searchForm" role="search" action="https://www.google.com/search" target="_blank" rel="noopener">
+        <input id="searchInput" name="q" placeholder="Search the web" type="search" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search or find a shortcut" aria-keyshortcuts="/">
+        <kbd aria-hidden="true">/</kbd>
         <div class="engine">
           <button type="button" id="engine" aria-haspopup="menu" aria-expanded="false" aria-controls="engineMenu">
             <span id="engineIcon"></span><span id="engineName"></span>
             <svg aria-hidden="true"><use href="#down"/></svg>
           </button>
-          <div id="engineMenu" role="menu" aria-label="Search with" hidden></div>
+          <div id="engineMenu" role="menu" aria-label="Choose an engine to search" hidden></div>
         </div>
-        <input id="searchInput" name="q" placeholder="Search the web" type="search" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search or find a shortcut" aria-keyshortcuts="/">
-        <kbd aria-hidden="true">/</kbd>
         <div id="suggestions" hidden>
           <ul id="matches" role="listbox" aria-label="Matching shortcuts"></ul>
           <div id="quick" role="group" aria-label="Search once with"></div>
         </div>
-        <button type="submit" id="searchButton"><svg aria-hidden="true"><use href="#magnify"/></svg><span>Search</span></button>
       </form>
 
       <div class="search-controls">
