@@ -54,9 +54,12 @@ test('the selected engine must belong to the current mode', () => {
   assert.deepEqual(searchChoice('academic', null), { engine: 'scholar' })
 })
 
-test('campus remembers a category and defaults to everything', () => {
+test('campus remembers UAlberta categories and defaults to Queen’s', () => {
   assert.deepEqual(searchChoice('campus', 'Courses'), { engine: 'uofa', category: 'Courses' })
-  assert.deepEqual(searchChoice('campus', 'old'), { engine: 'uofa', category: 'Main' })
+  assert.deepEqual(searchChoice('campus', 'Main'), { engine: 'uofa', category: 'Main' })
+  assert.deepEqual(searchChoice('campus', 'old'), { engine: 'queens' })
+  assert.deepEqual(searchChoice('campus', null), { engine: 'queens' })
+  assert.equal(buildUrl('queens', { text: 'fees & dates' }), 'https://www.queensu.ca/customsearch?term=fees%20%26%20dates')
 })
 
 test('shortcut matches prefer prefixes, preserve ties and leave original links in order', () => {

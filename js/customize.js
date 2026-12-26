@@ -54,9 +54,9 @@ function confirmChange(action, message, apply) {
 }
 
 function editPlace(save) {
-  edit('Daylight location', 'place', ({ name, lat, lon, timeZone }) => {
+  edit('Location', 'place', ({ name, lat, lon, timeZone }) => {
     const place = { name: name.trim(), lat: Number(lat), lon: Number(lon), timeZone: timeZone.trim() }
-    if (!validPlace(place)) throw new Error('Choose a valid time zone, such as America/Edmonton.')
+    if (!validPlace(place)) throw new Error('Choose a valid time zone, such as America/Toronto.')
     prefs.place = place
     save()
   })
@@ -114,7 +114,7 @@ export function customize(onPreferences, onGroups) {
   }
 
   function savePreferences() {
-    saved(store.set('naviPreferences', JSON.stringify(prefs)))
+    saved(store.set('naviPreferences', JSON.stringify({ version: 2, ...prefs })))
     showPreferences()
     onPreferences()
     document.dispatchEvent(new Event('navi:preferences'))
@@ -261,6 +261,15 @@ export function customize(onPreferences, onGroups) {
       if (raw) {
         try {
           groups = readGroups(JSON.parse(raw))
+          // Upgrade bundled emoji only when the original link and icon still match.
+          const legacy = { 'One Diary': '📅', Pomodoro: '🍅', 'Bear Tracks': '🐻', DeepSeek: '🐳',
+            'Scholar Mirror': '🧭', MineSweeper: '💣', Bookmarks: '🔖', 'Friend Links': '🏂' }
+          const originals = defaults?.flatMap((group) => group.items) ?? []
+          for (const { items } of groups) for (const item of items) {
+            if (!item.icon || item.icon !== legacy[item.name]) continue
+            const original = originals.find((o) => o.url === item.url && o.name === item.name)
+            if (original) item.icon = original.icon
+          }
           custom = true
         } catch { $('backupNote').textContent = 'Saved shortcuts could not be read.' }
       }

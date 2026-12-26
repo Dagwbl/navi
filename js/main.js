@@ -1,4 +1,4 @@
-import { engines, modes, composeQuery, buildUrl, parseRecents, addRecent, searchChoice, matchShortcuts } from './search.js'
+import { modes, composeQuery, buildUrl, parseRecents, addRecent, searchChoice, searchOptions, matchShortcuts } from './search.js'
 import { prefs, store, readGroups } from './preferences.js'
 import { $, el, iconFor, glyph } from './ui.js'
 import { customize } from './customize.js'
@@ -88,41 +88,115 @@ function renderModes() {
 }
 
 function showMode() {
-  const { engines: keys, categories, label } = modes[mode]
+  const { label } = modes[mode]
   $('mobileMode').value = mode
   $('modeName').replaceChildren(glyph(mode), label)
   for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode)
-  picker.replaceChildren(...(categories ?? keys).map((value) =>
-    new Option(categories ? (value === 'Main' ? 'Everything' : value) : engines[value].label, value)))
+  closeMenu()
   showEngine()
+}
+
+const menu = $('engineMenu')
+const engineBox = picker.parentElement
+let hoverTimer
+let pinned = false
+
+function closeMenu() {
+  clearTimeout(hoverTimer)
+  menu.hidden = true
+  pinned = false
+  picker.setAttribute('aria-expanded', 'false')
+}
+
+function openMenu() {
+  clearTimeout(hoverTimer)
+  if (!menu.hidden) return
+  togglePanel()
+  menu.hidden = false
+  picker.setAttribute('aria-expanded', 'true')
+  const checked = menu.querySelector('[aria-checked="true"]')
+  menu.scrollTop = Math.max(0, checked.offsetTop - menu.clientHeight / 2)
 }
 
 function showEngine() {
-  const { engine, category } = searchChoice(mode, choices[mode])
-  const { label, icon } = engines[engine]
-  picker.value = category ?? engine
-  picker.setAttribute('aria-label', category ? 'Campus search category' : 'Search with')
-  const scoped = category && category !== 'Main'
-  const scope = scoped ? `${label} · ${category}` : label
-  picker.title = `Search with ${scope}`
+  const options = searchOptions(mode)
+  const selected = options.find((o) => o.value === choices[mode]) ?? options[0]
+  const { label, icon, category } = selected
+  picker.setAttribute('aria-label', `Search with ${label}`)
   $('engineIcon').replaceChildren(iconFor(label, icon))
-  $('engineName').textContent = category ? (scoped ? category : 'Everything') : label
-  $('searchButton').setAttribute('aria-label', `Search ${scope}`)
-  input.placeholder = scoped ? `Search ${category}` : modes[mode].placeholder
+  $('engineName').textContent = category && category !== 'Main' ? category : label
+  $('searchButton').setAttribute('aria-label', `Search ${label}`)
+  input.placeholder = modes[mode].placeholder
   if (mode === 'web' && wide.matches) input.placeholder += ' or find a shortcut'
-  if (!wide.matches && mode !== 'web') {
-    input.placeholder = scoped ? `Search ${category}` : { academic: 'Search papers', campus: 'Search UAlberta', code: 'Search code', ai: 'Ask a question' }[mode]
+  if (category) input.placeholder = category === 'Main' ? 'Search UAlberta' : `Search ${category}`
+  if (!wide.matches && !category) {
+    input.placeholder = { academic: 'Search papers', campus: 'Search Queen’s', code: 'Search code' }[mode] ?? input.placeholder
   }
-  renderQuickSearch()
+  menu.replaceChildren(...options.map((option) => {
+    const item = el('button', {
+      type: 'button', role: 'menuitemradio', tabIndex: -1, ariaChecked: String(option === selected),
+      onclick() {
+        choices[mode] = option.value
+        store.set(`naviEngine:${mode}`, option.value)
+        closeMenu()
+        showEngine()
+        input.focus()
+      },
+    }, iconFor(option.label, option.icon), option.label)
+    return item
+  }))
+  renderQuickSearch(options.filter((o) => o !== selected))
   if (document.activeElement === input) suggest()
 }
 
-wide.addEventListener('change', showEngine)
-picker.addEventListener('change', () => {
-  choices[mode] = picker.value
-  store.set(`naviEngine:${mode}`, picker.value)
-  showEngine()
-  if (finePointer.matches && !picker.matches(':focus-visible')) input.focus()
+wide.addEventListener('change', () => { closeMenu(); showEngine() })
+engineBox.addEventListener('pointerenter', (event) => {
+  clearTimeout(hoverTimer)
+  if (event.pointerType === 'mouse' && menu.hidden) hoverTimer = setTimeout(openMenu, 120)
+})
+engineBox.addEventListener('pointerleave', () => {
+  clearTimeout(hoverTimer)
+  if (!pinned && !menu.hidden) hoverTimer = setTimeout(closeMenu, 180)
+})
+picker.onclick = (event) => {
+  if (pinned) return closeMenu()
+  openMenu()
+  pinned = true
+  if (!event.detail) menu.querySelector('[aria-checked="true"]').focus()
+}
+for (const type of ['pointerdown', 'focusin']) {
+  document.addEventListener(type, (event) => {
+    if (!engineBox.contains(event.target)) closeMenu()
+  })
+}
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !menu.hidden) {
+    event.preventDefault()
+    if (menu.contains(event.target)) picker.focus()
+    closeMenu()
+    return
+  }
+  if (!engineBox.contains(event.target)) {
+    if (!menu.hidden) closeMenu()
+    return
+  }
+  if (event.key === 'Tab') {
+    if (menu.contains(event.target)) picker.focus()
+    return closeMenu()
+  }
+  if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  event.preventDefault()
+  openMenu()
+  pinned = true
+  const items = [...menu.children]
+  const index = items.indexOf(event.target)
+  const columns = items[0].offsetTop === items[1]?.offsetTop ? 2 : 1
+  const step = { ArrowDown: columns, ArrowUp: -columns, ArrowLeft: -1, ArrowRight: 1 }
+  let next = items.findIndex((b) => b.ariaChecked === 'true')
+  if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = items.length - 1
+  else if (index >= 0) next = (index + step[event.key] + items.length) % items.length
+  items[next].focus()
 })
 
 function markFilters() {
@@ -195,14 +269,12 @@ function hideMatches() {
   input.removeAttribute('aria-activedescendant')
 }
 
-function renderQuickSearch() {
-  const { categories, engines: keys } = modes[mode]
-  const other = (categories ?? keys).filter((key) => key !== picker.value)
-  $('quick').replaceChildren(el('span', { textContent: 'Search once with' }), ...other.map((key) => {
-    const label = categories ? (key === 'Main' ? 'Everything' : key) : engines[key].label
-    const button = el('button', { type: 'button', title: label, ariaLabel: `Search once with ${label}`, onclick: () => search(key) })
-    if (categories) button.append(label)
-    else button.append(iconFor(label, engines[key].icon), el('span', { textContent: label }))
+function renderQuickSearch(other) {
+  $('quick').classList.toggle('campus', mode === 'campus')
+  $('quick').replaceChildren(el('span', { textContent: 'Search once with' }), ...other.map(({ label, value, category, icon }) => {
+    const button = el('button', { type: 'button', title: label, ariaLabel: `Search once with ${label}`, onclick: () => search(value) })
+    const text = category && category !== 'Main' ? category : label
+    button.append(iconFor(label, icon), el('span', { textContent: text }))
     return button
   }))
 }

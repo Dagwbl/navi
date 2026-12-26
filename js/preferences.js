@@ -1,4 +1,5 @@
-export const home = { name: 'Edmonton', lat: 53.546, lon: -113.494, timeZone: 'America/Edmonton' }
+export const home = { name: 'Kingston', lat: 44.2312, lon: -76.486, timeZone: 'America/Toronto' }
+const oldHome = { name: 'Edmonton', lat: 53.546, lon: -113.494, timeZone: 'America/Edmonton' }
 
 export const store = {
   get(key) { try { return window.localStorage.getItem(key) } catch { return null } },
@@ -25,13 +26,14 @@ export function validPlace(place) {
 export function preferences(raw) {
   let saved
   try { saved = JSON.parse(raw) } catch { /* use defaults */ }
+  const oldDefault = !saved?.version && Object.keys(oldHome).every((key) => saved?.place?.[key] === oldHome[key])
   return {
     theme: ['light', 'dark'].includes(saved?.theme) ? saved.theme : 'system',
     layout: ['compact', 'minimal'].includes(saved?.layout) ? saved.layout : 'scenic',
     clock: saved?.clock === '12' ? '12' : '24',
     newTab: saved?.newTab !== false,
     history: saved?.history !== false,
-    place: validPlace(saved?.place) ? saved.place : home,
+    place: !oldDefault && validPlace(saved?.place) ? saved.place : home,
   }
 }
 

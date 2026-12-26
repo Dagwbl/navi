@@ -7,7 +7,7 @@ export const engines = {
   zhihu: { label: 'Zhihu', icon: 'zhihu.png', url: 'https://www.zhihu.com/search?type=content&q={query}' },
   weixin: { label: 'Weixin', icon: 'weixin.png', url: 'https://weixin.sogou.com/weixin?type=2&query={query}' },
   bilibili: { label: 'Bilibili', icon: 'bilibili.png', url: 'https://search.bilibili.com/all?keyword={query}' },
-  rednote: { label: 'Rednote', url: 'https://www.xiaohongshu.com/search_result/?type=51&keyword={query}' },
+  rednote: { label: 'Rednote', icon: 'rednote.png', url: 'https://www.xiaohongshu.com/search_result/?type=51&keyword={query}' },
   youtube: { label: 'YouTube', icon: 'youtube.png', url: 'https://www.youtube.com/results?search_query={query}' },
   douban: { label: 'Douban', icon: 'douban.png', url: 'https://www.douban.com/search?q={query}' },
   scholar: { label: 'Google Scholar', icon: 'scholar.png', url: 'https://scholar.google.com/scholar?q={query}' },
@@ -18,6 +18,7 @@ export const engines = {
   stackoverflow: { label: 'Stack Overflow', icon: 'stackoverflow.png', url: 'https://stackoverflow.com/search?q={query}' },
   mdn: { label: 'MDN', icon: 'mdn.png', url: 'https://developer.mozilla.org/en-US/search?q={query}' },
   npm: { label: 'npm', icon: 'npm.png', url: 'https://www.npmjs.com/search?q={query}' },
+  queens: { label: 'Queen’s University', icon: 'queens.png', url: 'https://www.queensu.ca/customsearch?term={query}' },
   uofa: { label: 'UAlberta', icon: 'uofa.png', url: 'https://www.ualberta.ca/en/search/index.html#q={query}&t={category}&sort=relevancy' },
   metaso: { label: 'Metaso', icon: 'metaso.png', url: 'https://metaso.cn/?q={query}' },
   perplexity: { label: 'Perplexity', icon: 'perplexity.png', url: 'https://www.perplexity.ai/search?q={query}' },
@@ -47,9 +48,8 @@ export const modes = {
   },
   campus: {
     label: 'Campus',
-    placeholder: 'Search the University of Alberta',
-    engines: ['uofa'],
-    categories: ['Main', 'Programs', 'Courses', 'People', 'News', 'Services', 'Policies'],
+    placeholder: 'Search pages and people',
+    engines: ['queens', 'uofa'],
   },
 }
 
@@ -104,12 +104,24 @@ export function addRecent(list, query, time) {
   return [{ query, time }, ...list.filter((r) => r.query !== query)].slice(0, 10)
 }
 
-// A mode remembers either an engine or a campus search category.
+// Keep the original UAlberta values so saved campus searches still work.
+const albertaCategories = ['Main', 'Programs', 'Courses', 'People', 'News', 'Services', 'Policies']
+
+export function searchOptions(mode) {
+  return modes[mode].engines.flatMap((engine) => {
+    const { label, icon } = engines[engine]
+    if (engine !== 'uofa') return [{ value: engine, engine, label, icon }]
+    return albertaCategories.map((category) => ({
+      value: category, engine, category, icon,
+      label: category === 'Main' ? label : `${label} · ${category}`,
+    }))
+  })
+}
+
 export function searchChoice(mode, saved) {
-  const { engines: keys, categories } = modes[mode]
-  const options = categories ?? keys
-  const selected = options.includes(saved) ? saved : options[0]
-  return categories ? { engine: keys[0], category: selected } : { engine: selected }
+  const options = searchOptions(mode)
+  const { engine, category } = options.find((o) => o.value === saved) ?? options[0]
+  return category ? { engine, category } : { engine }
 }
 
 export function matchShortcuts(items, text) {

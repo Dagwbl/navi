@@ -1,21 +1,22 @@
 {
   "groups": [
     { "name": "Daily", "items": [
-      { "name": "One Diary", "icon": "📅", "url": "https://web.xianfengtech.cn/web2/#/record" },
-      { "name": "Pomodoro", "icon": "🍅", "url": "https://jinpeng.cv/component/tomodoro/" },
+      { "name": "One Diary", "icon": "onediary.png", "url": "https://web.xianfengtech.cn/web2/#/record" },
+      { "name": "Pomodoro", "icon": "pomodoro.png", "url": "https://jinpeng.cv/component/tomodoro/" },
       { "name": "Follow", "icon": "follow.png", "url": "https://app.follow.is/timeline/view-0/all/pending" }
     ] },
     { "name": "Campus", "items": [
+      { "name": "Queen’s University", "icon": "queens.png", "url": "https://www.queensu.ca/" },
       { "name": "Canvas", "icon": "canvas.png", "url": "https://canvas.ualberta.ca/" },
       { "name": "Library", "icon": "uofa.png", "url": "https://www.library.ualberta.ca/" },
-      { "name": "Bear Tracks", "icon": "🐻", "url": "https://www.beartracks.ualberta.ca/" },
+      { "name": "Bear Tracks", "icon": "uofa.png", "url": "https://www.beartracks.ualberta.ca/" },
       { "name": "Gmail", "icon": "gmail.png", "url": "https://mail.google.com/" }
     ] },
     { "name": "AI studio", "items": [
       { "name": "ChatGPT", "icon": "chatgpt.png", "url": "https://chatgpt.com/" },
       { "name": "Claude", "icon": "claude.png", "url": "https://claude.ai/" },
       { "name": "Gemini", "icon": "gemini.png", "url": "https://gemini.google.com/" },
-      { "name": "DeepSeek", "icon": "🐳", "url": "https://chat.deepseek.com/" },
+      { "name": "DeepSeek", "icon": "deepseek.png", "url": "https://chat.deepseek.com/" },
       { "name": "Perplexity", "icon": "perplexity.png", "url": "https://www.perplexity.ai/" },
       { "name": "LMArena", "icon": "lmarena.png", "url": "https://lmarena.ai/" }
     ] },
@@ -28,7 +29,7 @@
       { "name": "Overleaf", "icon": "overleaf.png", "url": "https://www.overleaf.com/" }
     ] },
     { "name": "Build", "items": [
-      { "name": "Scholar Mirror", "icon": "🧭", "url": "https://ac.scmor.com/" },
+      { "name": "Scholar Mirror", "icon": "scholarmirror.png", "url": "https://ac.scmor.com/" },
       { "name": "Hacker News", "icon": "hackernews.png", "url": "https://news.ycombinator.com/" },
       { "name": "GeoGebra", "icon": "geogebra.png", "url": "https://www.geogebra.org/classic" },
       { "name": "V2EX", "icon": "v2ex.png", "url": "https://www.v2ex.com/" },
@@ -37,13 +38,13 @@
     ] },
     { "name": "Reset", "items": [
       { "name": "Chess", "icon": "lichess.png", "url": "https://lichess.org/" },
-      { "name": "MineSweeper", "icon": "💣", "url": "https://jinpeng.cv/component/minesweeper/" },
+      { "name": "MineSweeper", "icon": "minesweeper.png", "url": "https://jinpeng.cv/component/minesweeper/" },
       { "name": "WordSearch", "icon": "wordfinder.png", "url": "https://www.thewordfinder.com/word-search-puzzles/" },
       { "name": "Anagram", "icon": "wordfinder.png", "url": "https://www.thewordfinder.com/daily-anagram/" }
     ] },
     { "name": "Blog", "items": [
-      { "name": "Bookmarks", "icon": "🔖", "url": "https://jinpeng.cv/en/navi/bookmarks/" },
-      { "name": "Friend Links", "icon": "🏂", "url": "https://jinpeng.cv/en/navi/friend_links/" }
+      { "name": "Bookmarks", "icon": "bookmarks.png", "url": "https://jinpeng.cv/en/navi/bookmarks/" },
+      { "name": "Friend Links", "icon": "friendlinks.png", "url": "https://jinpeng.cv/en/navi/friend_links/" }
     ] }
   ]
 }

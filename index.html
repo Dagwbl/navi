@@ -8,7 +8,6 @@
   <title>Navi</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/rockies.webp" as="image">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
   <link rel="stylesheet" href="css/customize.css">
@@ -39,7 +38,16 @@
   <h1 class="sr-only">Navi</h1>
 
   <header class="sky" id="sky">
-    <svg class="sky-chart" id="skyChart" aria-hidden="true"></svg>
+    <img id="spotlightPhoto" alt="" referrerpolicy="no-referrer" hidden>
+    <div class="photo-tools wrap" id="photoTools" hidden>
+      <button type="button" id="photoInfo" aria-label="About this Spotlight photo" aria-describedby="photoCaption">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+      </button>
+      <div id="photoCaption" role="tooltip"><strong id="photoTitle"></strong><span id="photoCredit"></span></div>
+      <button type="button" id="nextPhoto" aria-label="Next Spotlight photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
     <div class="sky-text wrap">
       <div>
         <time class="clock" id="clock"></time>
@@ -59,11 +67,13 @@
   <main class="wrap">
     <section class="search" aria-label="Search">
       <form class="search-bar" id="searchForm" role="search" action="https://www.google.com/search" target="_blank" rel="noopener">
-        <label class="engine">
-          <span id="engineIcon"></span><span id="engineName"></span>
-          <svg aria-hidden="true"><use href="#down"/></svg>
-          <select id="engine" aria-label="Search with"></select>
-        </label>
+        <div class="engine">
+          <button type="button" id="engine" aria-haspopup="menu" aria-expanded="false" aria-controls="engineMenu">
+            <span id="engineIcon"></span><span id="engineName"></span>
+            <svg aria-hidden="true"><use href="#down"/></svg>
+          </button>
+          <div id="engineMenu" role="menu" aria-label="Search with" hidden></div>
+        </div>
         <input id="searchInput" name="q" placeholder="Search the web" type="search" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search or find a shortcut" aria-keyshortcuts="/">
         <kbd aria-hidden="true">/</kbd>
         <div id="suggestions" hidden>
@@ -138,7 +148,7 @@
         </div>
         <h3>Header</h3>
         <div class="layouts" role="group" aria-label="Header" data-pref="layout">
-          <button value="scenic">Scenic</button>
+          <button value="scenic">Spotlight</button>
           <button value="compact">Compact</button>
           <button value="minimal">Minimal</button>
         </div>
@@ -147,7 +157,7 @@
           <select id="clockFormat"><option value="24">24-hour</option><option value="12">12-hour</option></select>
         </div>
         <div class="row">
-          <span>Daylight location</span>
+          <span>Location</span>
           <button id="editPlace"><span></span><svg aria-hidden="true"><use href="#pencil"/></svg></button>
         </div>
         <h3>Search and links</h3>
@@ -192,13 +202,13 @@
           <label>Latitude<input type="number" name="lat" step="any" min="-90" max="90" required></label>
           <label>Longitude<input type="number" name="lon" step="any" min="-180" max="180" required></label>
         </div>
-        <label>Time zone<input name="timeZone" list="zones" placeholder="America/Edmonton" required></label>
+        <label>Time zone<input name="timeZone" list="zones" placeholder="America/Toronto" required></label>
         <datalist id="zones"></datalist>
         <div class="row">
           <button id="locate" type="button"><svg aria-hidden="true"><use href="#pin"/></svg>Use my location</button>
           <button id="defaultPlace" type="button">Default</button>
         </div>
-        <p class="note">The clock follows your device. Sunrise and sunset use this location.</p>
+        <p class="note">The clock, date, sunrise and sunset all use this location.</p>
       </fieldset>
       <p id="editNote" class="note" role="status"></p>
       <div class="row actions">
@@ -209,7 +219,7 @@
     </form>
   </dialog>
   <noscript><style>.sky, .engine, .search-controls, kbd { display: none; } .search { margin-top: 24px; }</style>
-    <p class="wrap">Enable JavaScript for shortcuts, other search engines and the live sky.</p>
+    <p class="wrap">Enable JavaScript for shortcuts, other search engines and Spotlight.</p>
   </noscript>
 </body>
 </html>

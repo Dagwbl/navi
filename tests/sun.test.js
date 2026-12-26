@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { altitude, sunTimes, dayBounds, skyColors } from '../js/sun.js'
+import { altitude, sunTimes, dayBounds } from '../js/sun.js'
 
 const LAT = 53.546, LON = -113.494
 const near = (ms, iso, min = 4) =>
@@ -24,9 +24,11 @@ test('no sunrise near the pole in winter', () => {
   const s = Date.parse('2026-12-21T00:00Z')
   assert.deepEqual(sunTimes(s, s + 864e5, 85, 0), { rise: null, set: null })
 })
-test('sky colours are valid across every altitude', () => {
-  for (let a = -90; a <= 90; a++) for (const c of skyColors(a)) assert.match(c, /^#[0-9a-f]{6}$/)
-  assert.notDeepEqual(skyColors(-40), skyColors(40))
+test('Kingston winter daylight uses Eastern time', () => {
+  const bounds = dayBounds(Date.parse('2026-12-21T16:00Z'), 'America/Toronto')
+  const t = sunTimes(...bounds, 44.2312, -76.486)
+  near(t.rise, '2026-12-21T07:39-05:00')
+  near(t.set, '2026-12-21T16:28-05:00')
 })
 test('the day runs midnight to midnight where the sky is, not on this device', () => {
   const [start, end] = dayBounds(Date.parse('2026-07-02T01:30-04:00'), 'America/Edmonton')

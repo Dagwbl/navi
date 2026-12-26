@@ -17,6 +17,7 @@ const dir = join('dist', prefix)
 mkdirSync(dir, { recursive: true })
 for (const folder of folders) cpSync(folder, join(dir, folder), { recursive: true })
 
-const page = readFileSync('index.html', 'utf8')
+let page = readFileSync('index.html', 'utf8')
+if (process.env.VERCEL) page = page.replace('<head>', '<head>\n  <meta name="spotlight-feed" content="/api/spotlight">')
 writeFileSync('dist/index.html', page.replace(/(href|src)="(?=(assets|css|js)\/)/g, `$1="${prefix}/`))
 console.log(`Built dist/index.html with ${prefix}/`)

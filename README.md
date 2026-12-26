@@ -1,6 +1,6 @@
 # Navi
 
-A personal start page with search, shortcuts and a live daylight display. Plain HTML, CSS and JavaScript. Local development needs no build. Navi serves its own assets, though Cloudflare can add analytics on the public domain.
+A personal start page with search, shortcuts and a live daylight display. Plain HTML, CSS and JavaScript. Local development needs no build. Navi serves its own icons and fonts. Cloudflare can add analytics on the public domain.
 
 Run `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000). Run `npm test` for the Node.js tests.
 
@@ -9,13 +9,15 @@ Vercel runs `npm run build` and serves `dist/`. Each release uses a content-base
 ## Search
 
 - Press `/` to focus search. Use Alt/Option + 1–5 in the search box to switch modes.
-- The engine picker remembers your choice for each mode. Press Enter to use it, or pick another engine under **Search once with** for one query.
+- Hover, tap or press Enter on the engine button. Each mode remembers its selection. Campus starts with Queen’s University and includes UAlberta categories. Press Enter to use it, or pick another engine under **Search once with** for one query.
 - Type at least two characters to find a shortcut. Click a match or use ↑ or ↓ and Enter. Escape dismisses the list.
 - **Recent** holds up to ten searches on this device. **Filters** supports searches with an empty main field.
 
 ## Customize
 
-Open the gear beside **Filters**. **Page** controls the theme, header, clock, daylight location, new tabs and search history. The clock follows the device. Sunrise and sunset follow the selected location, initially Edmonton. Location access is requested only when you choose **Use my location**.
+Open the gear beside **Filters**. **Page** controls the theme, header, clock, location, new tabs and search history. The clock, date, sunrise and sunset follow the selected location, initially Kingston, Ontario. Location access is requested only when you choose **Use my location**.
+
+Spotlight changes daily. Use the information button for photo credits or the arrow for another photo. The production endpoint reads Microsoft’s Canadian Desktop Spotlight feed. Static previews and feed failures use a small list of Microsoft photo URLs. Images load directly from Microsoft without sending your saved location. Choose **Minimal** to skip photo loading on startup.
 
 Click a group heading or open **Shortcuts** to edit, move or add links and groups. Use a letter or emoji for a custom icon. Blank icons fall back to the first letter or keep an existing site logo.
 
@@ -25,6 +27,6 @@ Customizations live in browser storage for this site. Export a JSON backup of yo
 
 - [data/navigation.json](data/navigation.json) contains the public shortcuts. Keep private URLs out of it. Icons can also be filenames in `assets/icons/`.
 - [js/search.js](js/search.js) defines modes and search engines.
-- [js/preferences.js](js/preferences.js) sets the default daylight location.
+- [js/preferences.js](js/preferences.js) sets the default location.
 
 Font — Mona Sans, [SIL Open Font License](assets/fonts/LICENSE).

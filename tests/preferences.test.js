@@ -51,3 +51,13 @@ test('reordering places a link or group at its final position', () => {
   move(order, 2, 0)
   assert.deepEqual(order, ['one', 'two', 'three'])
 })
+
+test('only the legacy Edmonton default moves to Kingston', () => {
+  const place = { name: 'Edmonton', lat: 53.546, lon: -113.494, timeZone: 'America/Edmonton' }
+  assert.equal(home.name, 'Kingston')
+  assert.equal(home.timeZone, 'America/Toronto')
+  assert.deepEqual(preferences(JSON.stringify({ place })).place, home)
+  assert.deepEqual(preferences(JSON.stringify({ version: 2, place })).place, place)
+  const custom = { ...place, name: 'Office' }
+  assert.deepEqual(preferences(JSON.stringify({ place: custom })).place, custom)
+})

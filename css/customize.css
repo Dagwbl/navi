@@ -71,7 +71,7 @@ dialog input:not([type=checkbox]), dialog select {
   width: 100%;
   height: 58px;
   border-radius: 8px;
-  background: var(--hover) url(../assets/rockies.webp) center top / 100% 74% no-repeat;
+  background: var(--hover) var(--spotlight, linear-gradient(125deg, #12375c, #397990)) center top / 100% 74% no-repeat;
 }
 .layouts [value=compact]::before { background-size: 100% 46%; }
 .layouts [value=minimal]::before { background-image: none; }
