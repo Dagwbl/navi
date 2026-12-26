@@ -1,1 +1,16 @@
-{}
+{
+  "preferences": {
+    "version": 2,
+    "theme": "system",
+    "layout": "scenic",
+    "clock": "24",
+    "newTab": true,
+    "history": true,
+    "place": {
+      "name": "Kingston",
+      "lat": 44.2312,
+      "lon": -76.486,
+      "timeZone": "America/Toronto"
+    }
+  }
+}
