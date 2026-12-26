@@ -67,6 +67,7 @@
   <main class="wrap">
     <section class="search" aria-label="Search">
       <form class="search-bar" id="searchForm" role="search" action="https://www.google.com/search" target="_blank" rel="noopener">
+        <svg class="search-hint" aria-hidden="true"><use href="#magnify"/></svg>
         <input id="searchInput" name="q" placeholder="Search the web" type="search" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search or find a shortcut" aria-keyshortcuts="/">
         <kbd aria-hidden="true">/</kbd>
         <div class="engine">
@@ -89,8 +90,8 @@
         </label>
         <div class="modes" id="modes" role="group" aria-label="Search mode"></div>
         <div class="toggles">
-          <button type="button" id="recentToggle" aria-expanded="false" aria-controls="recentPanel" aria-label="Recent searches"><svg aria-hidden="true"><use href="#history"/></svg><span>Recent</span></button>
-          <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel" aria-label="Filters"><svg aria-hidden="true"><use href="#sliders"/></svg><span>Filters</span><b id="filterCount" hidden></b></button>
+          <button type="button" id="recentToggle" title="Recent searches" aria-expanded="false" aria-controls="recentPanel" aria-label="Recent searches"><svg aria-hidden="true"><use href="#history"/></svg><span>Recent</span></button>
+          <button type="button" id="filterToggle" title="Filters" aria-expanded="false" aria-controls="filterPanel" aria-label="Filters"><svg aria-hidden="true"><use href="#sliders"/></svg><span>Filters</span><b id="filterCount" hidden></b></button>
           <button id="customize" type="button" aria-label="Customize" aria-haspopup="dialog" title="Customize"><svg aria-hidden="true"><use href="#settingsIcon"/></svg></button>
         </div>
       </div>
