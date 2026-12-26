@@ -30,3 +30,5 @@ Customizations live in browser storage for this site. Export a JSON backup of yo
 - [js/preferences.js](js/preferences.js) sets the default location.
 
 Font — Mona Sans, [SIL Open Font License](assets/fonts/LICENSE).
+
+The Spotlight search field uses the [Liquid Glass refraction map](https://github.com/bilalgursen/liquid-glass/blob/2107a389cc0afecacc98e94c3ebb935123eea4d9/src/components/liquid-glass/controls/glass/refractionMap.ts) by Bilal Abdullah Gürşen ([MIT](js/vendor/liquid-glass/LICENSE)), vendored with TypeScript annotations removed. Browsers without SVG backdrop filter support retain the frosted field.

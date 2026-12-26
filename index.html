@@ -12,9 +12,14 @@
   <script type="module" src="js/main.js"></script>
   <link rel="stylesheet" href="css/customize.css">
   <script type="module" src="js/sky.js"></script>
+  <script type="module" src="js/glass.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <filter id="liquidGlass" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">
+      <feImage id="lensMap" preserveAspectRatio="none" result="offsets"/>
+      <feDisplacementMap id="lensWarp" in="SourceGraphic" in2="offsets" xChannelSelector="R" yChannelSelector="G" scale="0"/>
+    </filter>
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
     <symbol id="sunrise" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M3 10l2 2m14 0 2-2M12 9V2M9 5l3-3 3 3"/></symbol>
     <symbol id="sunset" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M3 10l2 2m14 0 2-2M12 2v7M9 6l3 3 3-3"/></symbol>
