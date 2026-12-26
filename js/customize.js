@@ -1,5 +1,6 @@
 import { $, el, glyph, iconFor } from './ui.js'
-import { prefs, store, readGroups, move, validPlace, home } from './preferences.js'
+import { githubSettings } from './github.js'
+import { prefs, preferences, store, readGroups, move, validPlace, home } from './preferences.js'
 
 const settings = $('settings')
 const editor = $('editor')
@@ -7,7 +8,7 @@ const form = $('editForm')
 const fields = form.elements
 
 function saved(ok) {
-  $('saveStatus').textContent = ok ? 'Saved in this browser only' : 'Storage unavailable. Changes last until you reload.'
+  $('saveStatus').textContent = ok ? 'Saved in this browser' : 'Storage unavailable. Changes last until you reload.'
 }
 
 function showTab(links) {
@@ -100,6 +101,12 @@ export function customize(onPreferences, onGroups) {
   let groups = []
   let selected = 0
   let custom = false
+  let preferencesEdited = false
+  let defaultsLoaded = false
+  githubSettings((includeLinks) => ({
+    preferences: { version: 2, ...prefs },
+    ...(includeLinks && groups.length ? { groups } : {}),
+  }))
 
   function showPreferences() {
     for (const group of settings.querySelectorAll('[data-pref]')) {
@@ -114,6 +121,7 @@ export function customize(onPreferences, onGroups) {
   }
 
   function savePreferences() {
+    preferencesEdited = true
     saved(store.set('naviPreferences', JSON.stringify({ version: 2, ...prefs })))
     showPreferences()
     onPreferences()
@@ -193,6 +201,7 @@ export function customize(onPreferences, onGroups) {
     const items = groups[selected]?.items ?? []
     $('group').replaceChildren(...groupOptions(groups, selected))
     for (const id of ['group', 'editGroup', 'addLink', 'exportLinks']) $(id).disabled = !groups.length
+    $('openSettingsPR').disabled = !defaultsLoaded
     $('restoreLinks').disabled = !custom || !defaults
     $('editorList').replaceChildren(...items.map(({ name, icon }, i) => {
       const button = el('button', { className: 'item', onclick: () => editLink(i) },
@@ -249,14 +258,23 @@ export function customize(onPreferences, onGroups) {
   $('pageTab').onclick = () => showTab(false)
   $('linksTab').onclick = () => showTab(true)
   settings.addEventListener('click', (event) => {
-    if (event.target === settings && event.clientX < settings.getBoundingClientRect().left) settings.close()
+    const bounds = settings.getBoundingClientRect()
+    if (event.target === settings && (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom)) settings.close()
   })
   showPreferences()
   renderList()
 
   return {
-    load(original) {
+    load(original, published) {
       defaults = original
+      defaultsLoaded = true
+      if (published && !preferencesEdited && !store.get('naviPreferences')) {
+        Object.assign(prefs, preferences(JSON.stringify(published)))
+        showPreferences()
+        onPreferences()
+        document.dispatchEvent(new Event('navi:preferences'))
+      }
       const raw = store.get('naviShortcuts')
       if (raw) {
         try {

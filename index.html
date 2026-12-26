@@ -16,10 +16,6 @@
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <filter id="liquidGlass" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">
-      <feImage id="lensMap" preserveAspectRatio="none" result="offsets"/>
-      <feDisplacementMap id="lensWarp" in="SourceGraphic" in2="offsets" xChannelSelector="R" yChannelSelector="G" scale="0"/>
-    </filter>
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
     <symbol id="sunrise" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M3 10l2 2m14 0 2-2M12 9V2M9 5l3-3 3 3"/></symbol>
     <symbol id="sunset" viewBox="0 0 24 24"><path d="M2 18h20M5 21h14M7 18a5 5 0 0 1 10 0M3 10l2 2m14 0 2-2M12 2v7M9 6l3 3 3-3"/></symbol>
@@ -48,7 +44,7 @@
       <button type="button" id="photoInfo" aria-label="About this Spotlight photo" aria-describedby="photoCaption">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
       </button>
-      <div id="photoCaption" role="tooltip"><strong id="photoTitle"></strong><span id="photoCredit"></span></div>
+      <div id="photoCaption" data-glass role="tooltip"><strong id="photoTitle"></strong><span id="photoCredit"></span></div>
       <button type="button" id="nextPhoto" aria-label="Next Spotlight photo">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -71,7 +67,7 @@
 
   <main class="wrap">
     <section class="search" aria-label="Search">
-      <form class="search-bar" id="searchForm" role="search" action="https://www.google.com/search" target="_blank" rel="noopener">
+      <form class="search-bar" id="searchForm" data-glass role="search" action="https://www.google.com/search" target="_blank" rel="noopener">
         <svg class="search-hint" aria-hidden="true"><use href="#magnify"/></svg>
         <input id="searchInput" name="q" placeholder="Search the web" type="search" role="combobox" aria-expanded="false" aria-controls="matches" aria-autocomplete="list" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search or find a shortcut" aria-keyshortcuts="/">
         <kbd aria-hidden="true">/</kbd>
@@ -80,19 +76,21 @@
             <span id="engineIcon"></span><span id="engineName"></span>
             <svg aria-hidden="true"><use href="#down"/></svg>
           </button>
-          <div id="engineMenu" role="menu" aria-label="Choose an engine to search" hidden></div>
+          <div id="engineMenu" data-glass role="menu" aria-label="Choose an engine to search" hidden></div>
         </div>
-        <div id="suggestions" hidden>
+        <div id="suggestions" data-glass hidden>
           <ul id="matches" role="listbox" aria-label="Matching shortcuts"></ul>
           <div id="quick" role="group" aria-label="Search once with"></div>
         </div>
       </form>
 
       <div class="search-controls">
-        <label class="mode-picker">
-          <span id="modeName"></span><svg aria-hidden="true"><use href="#down"/></svg>
-          <select id="mobileMode" aria-label="Search mode"></select>
-        </label>
+        <div class="mode-picker">
+          <button type="button" id="mobileMode" aria-expanded="false" aria-controls="modeMenu">
+            <span id="modeName"></span><svg aria-hidden="true"><use href="#down"/></svg>
+          </button>
+          <div id="modeMenu" data-glass role="group" aria-label="Search modes" hidden></div>
+        </div>
         <div class="modes" id="modes" role="group" aria-label="Search mode"></div>
         <div class="toggles">
           <button type="button" id="recentToggle" title="Recent searches" aria-expanded="false" aria-controls="recentPanel" aria-label="Recent searches"><svg aria-hidden="true"><use href="#history"/></svg><span>Recent</span></button>
@@ -101,9 +99,9 @@
         </div>
       </div>
 
-      <div class="panel" id="recentPanel" hidden></div>
+      <div class="panel" id="recentPanel" data-glass hidden></div>
 
-      <form class="panel" id="filterPanel" hidden>
+      <form class="panel" id="filterPanel" data-glass hidden>
         <div class="filters">
           <label>Exact phrase <input name="exact" autocomplete="off"></label>
           <label>Any of these words <input name="any" autocomplete="off"></label>
@@ -132,7 +130,7 @@
 
     <nav class="shortcuts" id="shortcuts" aria-label="Shortcuts"></nav>
   </main>
-  <dialog id="settings" aria-labelledby="settingsTitle">
+  <dialog id="settings" data-glass aria-labelledby="settingsTitle">
     <header>
       <div class="row">
         <h2 id="settingsTitle">Customize</h2>
@@ -187,10 +185,13 @@
         <p class="note" id="backupNote" role="status"></p>
       </section>
     </div>
-    <footer class="note" id="saveStatus" role="status">Saved in this browser only</footer>
+    <footer>
+      <button id="openSettingsPR" type="button">Save to GitHub</button>
+      <p class="note" id="saveStatus" role="status">Saved in this browser</p>
+    </footer>
   </dialog>
 
-  <dialog id="editor" aria-labelledby="editorTitle">
+  <dialog id="editor" data-glass aria-labelledby="editorTitle">
     <form id="editForm" autocomplete="off">
       <h2 id="editorTitle"></h2>
       <label id="editName">Name<input name="name" maxlength="64" required pattern=".*\S.*"></label>
@@ -221,6 +222,25 @@
         <button id="cancelEdit" type="button">Cancel</button>
         <button id="save" class="primary">Save</button>
       </div>
+    </form>
+  </dialog>
+  <dialog id="githubSettings" data-glass aria-labelledby="githubTitle">
+    <form id="githubForm" autocomplete="off">
+      <h2 id="githubTitle">Save to GitHub</h2>
+      <p class="note">Open a draft pull request in the public Navi repository. Merging updates the defaults for new visitors. The proposal includes your saved location and coordinates.</p>
+      <label class="row"><input id="githubIncludeLinks" type="checkbox"> Include my shortcuts</label>
+      <details id="githubReview">
+        <summary>Review public changes</summary>
+        <pre id="githubPreview" tabindex="0"></pre>
+      </details>
+      <label for="githubToken">GitHub access token</label>
+      <input id="githubToken" type="password" required spellcheck="false" autocomplete="off">
+      <p class="note"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a> for Dagwbl/navi with Contents and Pull requests write access. Navi uses it for this request only.</p>
+      <div class="row actions">
+        <button id="closeSettingsPR" type="button">Close</button>
+        <button id="submitSettingsPR" type="submit" class="primary">Create draft PR</button>
+      </div>
+      <p class="note" id="githubStatus" role="status"></p>
     </form>
   </dialog>
   <noscript><style>.sky, .engine, .search-controls, kbd { display: none; } .search { margin-top: 24px; }</style>

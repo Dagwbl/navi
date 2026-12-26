@@ -134,3 +134,59 @@ dialog input:not([type=checkbox]), dialog select {
   dialog button[aria-pressed=true] { outline: 2px solid; }
   [role=switch] { appearance: auto; }
 }
+
+/* Shared Liquid Glass material, including the frosted fallback. */
+[data-glass]:not(.search-bar),
+[data-layout="scenic"] .search-bar::before {
+  background: linear-gradient(155deg, var(--glass-top), transparent 65%), var(--glass-fill);
+  border-color: var(--glass-edge);
+  backdrop-filter: var(--lens, blur(17px) saturate(140%));
+  box-shadow: inset 0 1px 1px var(--glass-edge), inset 0 0 0 1px var(--glass-edge),
+    0 8px 32px var(--glass-shadow);
+  color: var(--ink);
+}
+dialog::backdrop { background: light-dark(#7187a43d, #02091773); }
+#settings {
+  width: min(416px, 100% - 16px);
+  height: calc(100dvh - 16px);
+  margin: 8px 8px 8px auto;
+  border-radius: 24px;
+}
+#settings :is(select, .switcher), #editor :is(input:not([type=checkbox]), select) {
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+#settings .switcher button[aria-pressed=true] { background: var(--surface); }
+#photoCaption { --glass-fill: light-dark(#f6faffeb, #101b2eed); }
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-glass]:not(.search-bar),
+  [data-layout="scenic"] .search-bar::before {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+
+#settings footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#openSettingsPR { background: var(--tint); color: var(--action); }
+#githubSettings { border-radius: 24px; width: min(438px, 100% - 24px); max-width: none; max-height: 94dvh; }
+#githubForm { padding: 24px; }
+#githubForm > * + * { margin-top: 12px; }
+#githubForm input[type=password] { display: block; width: 100%; }
+#githubForm label.row { justify-content: start; gap: 8px; }
+#githubForm .actions { justify-content: end; }
+#githubForm a { color: var(--action); }
+#githubReview summary { cursor: pointer; }
+#githubPreview {
+  overflow: auto;
+  max-height: 180px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ground);
+  padding: 10px;
+  font-size: 12px;
+}
+#githubStatus { overflow-wrap: anywhere; }

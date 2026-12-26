@@ -21,7 +21,7 @@ Spotlight fills the screen and changes daily. Compact keeps the photo in the hea
 
 Click a group heading or open **Shortcuts** to edit, move or add links and groups. Use a letter or emoji for a custom icon. Blank icons fall back to the first letter or keep an existing site logo.
 
-Customizations live in browser storage for this site. Export a JSON backup of your shortcuts before clearing site data or changing browsers. **Restore defaults** discards local shortcut edits and uses the bundled list again.
+Customizations live in browser storage for this site. Use **Save to GitHub** to review the public defaults and create a draft PR. The optional shortcuts checkbox includes your current links. Use a fine-grained GitHub token restricted to Dagwbl/navi with write access to Contents and Pull requests. The browser sends it directly to GitHub for the submission. Merging updates defaults in `data/settings.json`. Existing visitors keep their saved preferences and shortcuts. Export a JSON backup of your shortcuts before clearing site data or changing browsers. **Restore defaults** discards local shortcut edits and uses the bundled list again.
 
 ## Project defaults
 
@@ -31,4 +31,4 @@ Customizations live in browser storage for this site. Export a JSON backup of yo
 
 Font — Mona Sans, [SIL Open Font License](assets/fonts/LICENSE).
 
-The Spotlight search field uses the [Liquid Glass refraction map](https://github.com/bilalgursen/liquid-glass/blob/2107a389cc0afecacc98e94c3ebb935123eea4d9/src/components/liquid-glass/controls/glass/refractionMap.ts) by Bilal Abdullah Gürşen ([MIT](js/vendor/liquid-glass/LICENSE)), vendored with TypeScript annotations removed. Browsers without SVG backdrop filter support retain the frosted field.
+The Spotlight search field, menus and dialogs use the [Liquid Glass refraction map](https://github.com/bilalgursen/liquid-glass/blob/2107a389cc0afecacc98e94c3ebb935123eea4d9/src/components/liquid-glass/controls/glass/refractionMap.ts) by Bilal Abdullah Gürşen ([MIT](js/vendor/liquid-glass/LICENSE)), vendored with TypeScript annotations removed. Browsers without SVG backdrop filter support retain the frosted field.

@@ -16,12 +16,12 @@ test('production URLs change together when a nested module or stylesheet changes
     execFileSync(process.execPath, [fileURLToPath(new URL('../scripts/build.js', import.meta.url))], { cwd, env: { ...process.env, VERCEL: '1' } })
     const html = readFileSync(join(cwd, 'dist/index.html'), 'utf8')
     assert.ok(html.includes('name="spotlight-feed" content="/api/spotlight"'))
-    const paths = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)].map((m) => m[1])
+    const paths = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)].map((m) => m[1]).filter((path) => !path.startsWith('https://'))
     const prefix = paths[0].match(/^static\/[a-f0-9]{16}\//)[0]
     assert.ok(paths.includes(prefix + 'js/main.js'))
     assert.ok(paths.includes(prefix + 'css/style.css'))
     assert.ok(paths.every((path) => path.startsWith(prefix)))
-    for (const file of ['js/search.js', 'css/style.css', 'assets/icons/queens.png', 'data/navigation.json']) {
+    for (const file of ['js/search.js', 'css/style.css', 'assets/icons/queens.png', 'data/navigation.json', 'data/settings.json']) {
       assert.deepEqual(readFileSync(join(cwd, 'dist', prefix, file)), readFileSync(join(cwd, file)))
     }
     return prefix

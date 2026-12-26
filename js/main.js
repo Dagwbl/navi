@@ -74,6 +74,38 @@ function selectMode(key) {
   if (finePointer.matches) input.focus()
 }
 
+const modeTrigger = $('mobileMode')
+const modeMenu = $('modeMenu')
+
+function closeModeMenu() {
+  modeMenu.hidden = true
+  modeTrigger.setAttribute('aria-expanded', 'false')
+}
+
+modeTrigger.onclick = () => {
+  const isOpen = !modeMenu.hidden
+  togglePanel()
+  closeMenu()
+  if (isOpen) return
+  modeMenu.hidden = false
+  modeTrigger.setAttribute('aria-expanded', 'true')
+  modeMenu.querySelector('[aria-pressed="true"]').focus()
+}
+
+for (const type of ['pointerdown', 'focusin']) {
+  document.addEventListener(type, ({ target }) => {
+    if (!modeTrigger.parentElement.contains(target)) closeModeMenu()
+  })
+}
+modeTrigger.parentElement.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !modeMenu.hidden) {
+    event.preventDefault()
+    event.stopPropagation()
+    closeModeMenu()
+    modeTrigger.focus()
+  }
+})
+
 function renderModes() {
   for (const [key, { label }] of Object.entries(modes)) {
     const button = el('button', { type: 'button', onclick: () => selectMode(key) }, glyph(key), label)
@@ -82,16 +114,23 @@ function renderModes() {
     button.title = `${label} (Alt + ${number})`
     button.setAttribute('aria-keyshortcuts', `Alt+${number}`)
     $('modes').append(button)
-    $('mobileMode').append(new Option(label, key))
+    const option = el('button', { type: 'button', onclick() {
+      selectMode(key)
+      modeTrigger.focus()
+    } }, glyph(key), label)
+    option.dataset.mode = key
+    modeMenu.append(option)
   }
-  $('mobileMode').onchange = () => selectMode($('mobileMode').value)
 }
 
 function showMode() {
   const { label } = modes[mode]
-  $('mobileMode').value = mode
+  closeModeMenu()
+  modeTrigger.setAttribute('aria-label', `Search mode, currently ${label}`)
   $('modeName').replaceChildren(glyph(mode), label)
-  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === mode)
+  for (const list of [$('modes'), modeMenu]) {
+    for (const button of list.children) button.setAttribute('aria-pressed', button.dataset.mode === mode)
+  }
   closeMenu()
   showEngine()
 }
@@ -149,7 +188,11 @@ function showEngine() {
   if (document.activeElement === input) suggest()
 }
 
-wide.addEventListener('change', () => { closeMenu(); showEngine() })
+wide.addEventListener('change', () => {
+  closeModeMenu()
+  closeMenu()
+  showEngine()
+})
 engineBox.addEventListener('pointerenter', (event) => {
   clearTimeout(hoverTimer)
   if (event.pointerType === 'mouse' && menu.hidden) hoverTimer = setTimeout(openMenu, 120)
@@ -207,6 +250,7 @@ function markFilters() {
 }
 
 function togglePanel(name) {
+  closeModeMenu()
   hideMatches()
   for (const n of ['recent', 'filter']) {
     const open = n === name && $(`${n}Panel`).hidden
@@ -368,14 +412,28 @@ const settings = customize(() => {
   if (groups.length) renderShortcuts(groups)
 }, renderShortcuts)
 
+async function loadPublishedSettings() {
+  try {
+    const response = await fetch(new URL('../data/settings.json', import.meta.url))
+    if (response.ok) return await response.json()
+  } catch { /* Built-in defaults remain available. */ }
+}
+
 async function loadShortcuts() {
+  const published = loadPublishedSettings()
   try {
     const response = await fetch(new URL('../data/navigation.json', import.meta.url))
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    settings.load(readGroups(await response.json()))
+    const builtIn = readGroups(await response.json())
+    const site = await published
+    let original = builtIn
+    if (site?.groups) {
+      try { original = readGroups(site) } catch { console.error('Invalid published shortcuts') }
+    }
+    settings.load(original, site?.preferences)
   } catch (error) {
     console.error(error)
-    settings.load(null)
+    settings.load(null, (await published)?.preferences)
     if (!groups.length) $('shortcuts').replaceChildren(el('p', { className: 'note', textContent: 'Shortcuts didn’t load. Reload the page to try again.' }))
   }
 }
