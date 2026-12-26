@@ -193,9 +193,15 @@ wide.addEventListener('change', () => {
   closeMenu()
   showEngine()
 })
-engineBox.addEventListener('pointerenter', (event) => {
+$('engineArrow').addEventListener('pointerenter', (event) => {
   clearTimeout(hoverTimer)
   if (event.pointerType === 'mouse' && menu.hidden) hoverTimer = setTimeout(openMenu, 120)
+})
+$('engineArrow').addEventListener('pointerleave', () => {
+  if (menu.hidden) clearTimeout(hoverTimer)
+})
+engineBox.addEventListener('pointerenter', () => {
+  if (!menu.hidden) clearTimeout(hoverTimer)
 })
 engineBox.addEventListener('pointerleave', () => {
   clearTimeout(hoverTimer)
