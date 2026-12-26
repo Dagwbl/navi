@@ -103,7 +103,7 @@ export function customize(onPreferences, onGroups) {
   let custom = false
   let preferencesEdited = false
   let defaultsLoaded = false
-  githubSettings((includeLinks) => ({
+  const resumeGitHub = githubSettings((includeLinks) => ({
     preferences: { version: 2, ...prefs },
     ...(includeLinks && groups.length ? { groups } : {}),
   }))
@@ -294,6 +294,7 @@ export function customize(onPreferences, onGroups) {
       if (!custom && defaults) groups = defaults
       renderList()
       if (groups.length) onGroups(groups)
+      resumeGitHub()
     },
     openGroup(index) {
       selected = index

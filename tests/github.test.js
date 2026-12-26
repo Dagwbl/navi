@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { proposeSettings } from '../js/github.js'
+import { proposeSettings } from '../server/github.js'
 
 test('settings are committed to their own branch and proposed as a draft PR', async (t) => {
   const calls = []

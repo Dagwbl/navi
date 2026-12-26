@@ -233,12 +233,9 @@
         <summary>Review public changes</summary>
         <pre id="githubPreview" tabindex="0"></pre>
       </details>
-      <label for="githubToken">GitHub access token</label>
-      <input id="githubToken" type="password" required spellcheck="false" autocomplete="off">
-      <p class="note"><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a> for Dagwbl/navi with Contents and Pull requests write access. Navi uses it for this request only.</p>
       <div class="row actions">
         <button id="closeSettingsPR" type="button">Close</button>
-        <button id="submitSettingsPR" type="submit" class="primary">Create draft PR</button>
+        <button id="submitSettingsPR" type="submit" class="primary" disabled>Sign in with GitHub</button>
       </div>
       <p class="note" id="githubStatus" role="status"></p>
     </form>

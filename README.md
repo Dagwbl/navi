@@ -9,7 +9,7 @@ Vercel runs `npm run build` and serves `dist/`. Each release uses a content-base
 ## Search
 
 - Press `/` to focus search. Use Alt/Option + 1–5 in the search box to switch modes.
-- Open the engine menu on the right by hovering, tapping or pressing Enter. Choosing an engine runs your query and remembers the choice. With an empty query, it just selects the engine. Campus starts with Queen’s University and includes UAlberta categories. Press Enter to use it, or pick another engine under **Search once with** for one query.
+- Hover over the engine chevron, or click, tap or press Enter on the engine button. Choosing an engine runs your query and remembers the choice. With an empty query, it just selects the engine. Campus starts with Queen’s University and includes UAlberta categories. Press Enter to use it, or pick another engine under **Search once with** for one query.
 - Type at least two characters to find a shortcut. Click a match or use ↑ or ↓ and Enter. Escape dismisses the list.
 - **Recent** holds up to ten searches on this device. **Filters** supports searches with an empty main field.
 
@@ -21,7 +21,11 @@ Spotlight fills the screen and changes daily. Compact keeps the photo in the hea
 
 Click a group heading or open **Shortcuts** to edit, move or add links and groups. Use a letter or emoji for a custom icon. Blank icons fall back to the first letter or keep an existing site logo.
 
-Customizations live in browser storage for this site. Use **Save to GitHub** to review the public defaults and create a draft PR. The optional shortcuts checkbox includes your current links. Use a fine-grained GitHub token restricted to Dagwbl/navi with write access to Contents and Pull requests. The browser sends it directly to GitHub for the submission. Merging updates defaults in `data/settings.json`. Existing visitors keep their saved preferences and shortcuts. Export a JSON backup of your shortcuts before clearing site data or changing browsers. **Restore defaults** discards local shortcut edits and uses the bundled list again.
+Customizations live in browser storage for this site. Use **Save to GitHub** to review the public defaults and create a draft PR. The optional shortcuts checkbox includes your current links. Sign in with GitHub, review the settings, then create the draft PR. Merging updates defaults in `data/settings.json`. Existing visitors keep their saved preferences and shortcuts. Export a JSON backup of your shortcuts before clearing site data or changing browsers. **Restore defaults** discards local shortcut edits and uses the bundled list again.
+
+## GitHub App configuration
+
+On the production deployment, set the sensitive `GITHUB_OAUTH` environment variable to a JSON object with `clientId` and `clientSecret` from the private Navi Settings GitHub App. Set the callback to `https://navi.jinpeng.cv/api/github`. Install the app on Dagwbl/navi with write access to Contents and Pull requests.
 
 ## Project defaults
 

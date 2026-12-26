@@ -175,7 +175,6 @@ dialog::backdrop { background: light-dark(#7187a43d, #02091773); }
 #githubSettings { border-radius: 24px; width: min(438px, 100% - 24px); max-width: none; max-height: 94dvh; }
 #githubForm { padding: 24px; }
 #githubForm > * + * { margin-top: 12px; }
-#githubForm input[type=password] { display: block; width: 100%; }
 #githubForm label.row { justify-content: start; gap: 8px; }
 #githubForm .actions { justify-content: end; }
 #githubForm a { color: var(--action); }
