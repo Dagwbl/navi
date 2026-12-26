@@ -298,7 +298,7 @@ const settings = customize(() => {
 
 async function loadShortcuts() {
   try {
-    const response = await fetch('data/navigation.json')
+    const response = await fetch(new URL('../data/navigation.json', import.meta.url))
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     settings.load(readGroups(await response.json()))
   } catch (error) {

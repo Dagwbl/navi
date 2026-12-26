@@ -1,8 +1,10 @@
 # Navi
 
-A personal start page with search, shortcuts and a live daylight display. Plain HTML, CSS and JavaScript. No build step or third-party requests on load.
+A personal start page with search, shortcuts and a live daylight display. Plain HTML, CSS and JavaScript. Local development needs no build. Navi serves its own assets, though Cloudflare can add analytics on the public domain.
 
 Run `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000). Run `npm test` for the Node.js tests.
+
+Vercel runs `npm run build` and serves `dist/`. Each release uses a content-based directory for styles, scripts, images and data, so a returning browser can safely reuse cached files. To preview the production build locally, run `npm run build` with Node.js 22 or newer, then `python3 -m http.server 8000 --directory dist`.
 
 ## Search
 
