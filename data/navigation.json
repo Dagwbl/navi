@@ -1,167 +1,49 @@
-[
-  {
-    "category": "FOR ME",
-    "items": [
-      {
-        "name": "One Diary",
-        "icon": "📅",
-        "weight": 1,
-        "link": "https://web.xianfengtech.cn/web2/#/record"
-      },
-      {
-        "name": "Multiple Search",
-        "icon": "🔍",
-        "weight": 0,
-        "link": "/utils/multiple-search/"
-      },
-      {
-        "name": "Pomodoro",
-        "icon": "🍅",
-        "weight": 3,
-        "link": "/utils/tomodoro/"
-      }
-    ]
-  },
-  {
-    "category": "AI",
-    "items": [
-      {
-        "name": "DeepSeek",
-        "icon": "🐳",
-        "weight": 9,
-        "refused": true,
-        "link": "https://chat.deepseek.com/"
-      },
-      {
-        "name": "Metaso",
-        "link": "https://metaso.cn/",
-        "weight": 10
-      },
-      {
-        "name": "Claude 3.7",
-        "weight": 11,
-        "link": "https://poe.com/Claude-3.7-Sonnet",
-        "refused": true
-      },
-      {
-        "name": "ChatGPT",
-        "weight": 12,
-        "link": "https://chatgpt.com/",
-        "refused": true
-      },
-      {
-        "name": "Gemini 2",
-        "icon": "🦋",
-        "weight": 12,
-        "link": "https://gemini.google.com/",
-        "refused": true
-      },
-      {
-        "name": "LMArena",
-        "icon": "🏟️",
-        "weight": 13,
-        "link": "https://lmarena.ai/?model=grok-3",
-        "refused": true
-      },
-      {
-        "name": "Chatbox",
-        "weight": 99,
-        "link": "https://web.chatboxai.app/"
-      }
-    ]
-  },
-  {
-    "category": "Social",
-    "items": [
-      {
-        "name": "V2EX",
-        "weight": 4,
-        "link": "https://www.v2ex.com/",
-        "refused": true
-      },
-      {
-        "name": "Chongbuluo",
-        "weight": 3,
-        "link": "https://chongbuluo.com/",
-        "refused": true
-      },
-      {
-        "name": "Follow",
-        "weight": 2,
-        "link": "https://app.follow.is/timeline/view-0/all/pending",
-        "refused": true
-      }
-    ]
-  },
-  {
-    "category": "Tool",
-    "items": [
-      {
-        "name": "MathDF",
-        "weight": 5,
-        "link": "https://mathdf.com/cn/",
-        "refused": true
-      },
-      {
-        "name": "Scholar",
-        "weight": 1,
-        "icon": "📚",
-        "link": "https://ac.scmor.com/"
-      },
-      {
-        "name": "Calculator",
-        "weight": 96,
-        "link": "https://www.lddgo.net/math/calculator"
-      },
-      {
-        "name": "Toolbox",
-        "weight": 98,
-        "link": "https://tool.lvtao.net/json"
-      },
-      {
-        "name": "Visual Studio Code",
-        "weight": 99,
-        "icon": "👨🏻‍💻",
-        "refused": true,
-        "link": "https://vscode.dev/github/Dagwbl/dagwbl.github.io"
-      }
-    ]
-  },
-  {
-    "category": "Relax",
-    "items": [
-      {
-        "name": "Method of Action",
-        "weight": 2,
-        "link": "https://method.ac/"
-      },
-      {
-        "name": "Word Search",
-        "weight": 14,
-        "link": "https://www.thewordfinder.com/word-search-puzzles/"
-      },
-      {
-        "name": "Daily Anagram",
-        "weight": 15,
-        "link": "https://www.thewordfinder.com/daily-anagram/"
-      },
-      {
-        "name": "MineSweeper",
-        "weight": 3,
-        "icon": "💣",
-        "link": "/utils/minesweeper/"
-      }
-    ]
-  },
-  {
-    "category": "Links",
-    "items": [
-      {
-        "name": "Method of Action",
-        "weight": 2,
-        "link": "https://method.ac/"
-      }
-      
-    ]
-  }
-]
+{
+  "groups": [
+    { "name": "Daily", "items": [
+      { "name": "One Diary", "icon": "📅", "url": "https://web.xianfengtech.cn/web2/#/record" },
+      { "name": "Pomodoro", "icon": "🍅", "url": "https://jinpeng.cv/component/tomodoro/" },
+      { "name": "Follow", "icon": "follow.png", "url": "https://app.follow.is/timeline/view-0/all/pending" }
+    ] },
+    { "name": "Campus", "items": [
+      { "name": "Canvas", "icon": "canvas.png", "url": "https://canvas.ualberta.ca/" },
+      { "name": "Library", "icon": "uofa.png", "url": "https://www.library.ualberta.ca/" },
+      { "name": "Bear Tracks", "icon": "🐻", "url": "https://www.beartracks.ualberta.ca/" },
+      { "name": "Gmail", "icon": "gmail.png", "url": "https://mail.google.com/" }
+    ] },
+    { "name": "AI studio", "items": [
+      { "name": "ChatGPT", "icon": "chatgpt.png", "url": "https://chatgpt.com/" },
+      { "name": "Claude", "icon": "claude.png", "url": "https://claude.ai/" },
+      { "name": "Gemini", "icon": "gemini.png", "url": "https://gemini.google.com/" },
+      { "name": "DeepSeek", "icon": "🐳", "url": "https://chat.deepseek.com/" },
+      { "name": "Perplexity", "icon": "perplexity.png", "url": "https://www.perplexity.ai/" },
+      { "name": "LMArena", "icon": "lmarena.png", "url": "https://lmarena.ai/" }
+    ] },
+    { "name": "Research", "items": [
+      { "name": "Google Scholar", "icon": "scholar.png", "url": "https://scholar.google.com/" },
+      { "name": "arXiv", "icon": "arxiv.png", "url": "https://arxiv.org/" },
+      { "name": "Semantic Scholar", "icon": "semantic.png", "url": "https://www.semanticscholar.org/" },
+      { "name": "Scite", "icon": "scite.png", "url": "https://scite.ai/" },
+      { "name": "Connected Papers", "icon": "connected.png", "url": "https://www.connectedpapers.com/" },
+      { "name": "Overleaf", "icon": "overleaf.png", "url": "https://www.overleaf.com/" }
+    ] },
+    { "name": "Build", "items": [
+      { "name": "Scholar Mirror", "icon": "🧭", "url": "https://ac.scmor.com/" },
+      { "name": "Hacker News", "icon": "hackernews.png", "url": "https://news.ycombinator.com/" },
+      { "name": "GeoGebra", "icon": "geogebra.png", "url": "https://www.geogebra.org/classic" },
+      { "name": "V2EX", "icon": "v2ex.png", "url": "https://www.v2ex.com/" },
+      { "name": "Toolbox", "icon": "toolbox.png", "url": "https://tool.lvtao.net/json" },
+      { "name": "Chongbuluo", "icon": "chongbuluo.png", "url": "https://chongbuluo.com/" }
+    ] },
+    { "name": "Reset", "items": [
+      { "name": "Chess", "icon": "lichess.png", "url": "https://lichess.org/" },
+      { "name": "MineSweeper", "icon": "💣", "url": "https://jinpeng.cv/component/minesweeper/" },
+      { "name": "WordSearch", "icon": "wordfinder.png", "url": "https://www.thewordfinder.com/word-search-puzzles/" },
+      { "name": "Anagram", "icon": "wordfinder.png", "url": "https://www.thewordfinder.com/daily-anagram/" }
+    ] },
+    { "name": "Blog", "items": [
+      { "name": "Bookmarks", "icon": "🔖", "url": "https://jinpeng.cv/en/navi/bookmarks/" },
+      { "name": "Friend Links", "icon": "🏂", "url": "https://jinpeng.cv/en/navi/friend_links/" }
+    ] }
+  ]
+}

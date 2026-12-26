@@ -1,64 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jeapo Navi</title>
-    <link rel="stylesheet" href="assets/style.css" />
-  </head>
-  <body>
-    <header>
-      <div class="header-left">
-        <a href="https://jeapo.top/" class="home-link" target="_blank"
-          >🏠 Jeapo's blog</a
-        >
-        <div class="nav-toggle">
-          <div class="nav-toggle-icon"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <title>Navi</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <h1 class="sr-only">Navi</h1>
+
+  <header class="sky" id="sky">
+    <svg class="sky-chart" id="skyChart" aria-hidden="true"></svg>
+    <div class="sky-text wrap">
+      <div>
+        <time class="clock" id="clock"></time>
+        <p class="date" id="date"></p>
+      </div>
+      <p class="daylight" id="daylight"></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="search" aria-label="Search">
+      <form class="search-bar" id="searchForm" role="search">
+        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search">
+        <button type="submit" id="searchButton">Search</button>
+      </form>
+
+      <div class="search-controls">
+        <div class="modes" id="modes" role="group" aria-label="Search mode"></div>
+        <div class="toggles">
+          <button type="button" id="recentToggle" aria-expanded="false" aria-controls="recentPanel">Recent</button>
+          <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterPanel">Filters</button>
         </div>
       </div>
-      <div class="header-center" id="pageTitle">Jeapo Navi</div>
-      <div class="header-right">
-        <button id="themeToggle" class="theme-btn" title="Toggle theme">
-          <svg id="theme-icon sun-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
 
-          <svg id="theme-icon moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-        </button>
-      </div>
-    </header>
-    <div class="container">
-      <div class="left-nav"></div>
-      <div class="main-content">
-        <iframe
-          src=""
-          title="iframe page"
-          id="toolFrame"
-          class="content-frame"
-          sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-modals allow-downloads allow-presentation"
-          allow="fullscreen; geolocation; microphone; camera; midi; clipboard-write; picture-in-picture"
-        >
-        </iframe>
-      </div>
-    </div>
-    <footer>
-      <div class="footer-text">
-        ©️ 2025 Jeapo · Source Code:
-        <a href="https://github.com/jeapo/jeapo-navi" target="_blank"
-          >Jeapo-navi</a
-        >
-      </div>
-    </footer>
-  </body>
-  <script src="js/main.js"></script>
+      <div class="panel" id="recentPanel" hidden></div>
+
+      <form class="panel" id="filterPanel" hidden>
+        <div class="filters">
+          <label>Exact phrase <input name="exact" autocomplete="off"></label>
+          <label>Any of these words <input name="any" autocomplete="off"></label>
+          <label>Without these words <input name="exclude" autocomplete="off"></label>
+          <label>In the title <input name="title" autocomplete="off"></label>
+          <label>Author <input name="author" autocomplete="off"></label>
+          <label>Site <input name="site" autocomplete="off" placeholder="arxiv.org"></label>
+          <label>File type <input name="filetype" autocomplete="off" placeholder="pdf"></label>
+          <label>Language
+            <select name="lang">
+              <option value="">Any</option>
+              <option value="en">English</option>
+              <option value="zh">Chinese</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="ja">Japanese</option>
+            </select>
+          </label>
+          <label>After <input name="after" type="date"></label>
+          <label>Before <input name="before" type="date"></label>
+        </div>
+        <p class="note">Filters work best in Google. Language also works in Scholar, Bing and Brave. <button type="reset">Clear filters</button></p>
+        <button type="submit" class="sr-only" tabindex="-1">Search with filters</button>
+      </form>
+
+      <div class="engines" id="engines" role="group" aria-label="Search with"></div>
+    </section>
+
+    <nav class="shortcuts" id="shortcuts" aria-label="Shortcuts"></nav>
+  </main>
+  <noscript><p class="wrap">This page needs JavaScript to show your shortcuts.</p></noscript>
+</body>
 </html>
