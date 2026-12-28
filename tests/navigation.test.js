@@ -14,7 +14,7 @@ function checkIcon({ icon }) {
 }
 
 test('every shortcut has a name, an https link and a usable icon', () => {
-  assert.equal(groups.length, 7)
+  assert.equal(groups.length, 6)
   for (const g of groups) for (const i of g.items) {
     assert.ok(i.name)
     assert.equal(new URL(i.url).protocol, 'https:')

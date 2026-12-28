@@ -41,10 +41,6 @@
       { "name": "MineSweeper", "icon": "minesweeper.png", "url": "https://jinpeng.cv/component/minesweeper/" },
       { "name": "WordSearch", "icon": "wordfinder.png", "url": "https://www.thewordfinder.com/word-search-puzzles/" },
       { "name": "Anagram", "icon": "wordfinder.png", "url": "https://www.thewordfinder.com/daily-anagram/" }
-    ] },
-    { "name": "Blog", "items": [
-      { "name": "Bookmarks", "icon": "bookmarks.png", "url": "https://jinpeng.cv/en/navi/bookmarks/" },
-      { "name": "Friend Links", "icon": "friendlinks.png", "url": "https://jinpeng.cv/en/navi/friend_links/" }
     ] }
   ]
 }
